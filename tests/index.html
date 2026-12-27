@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="en-AU"><meta charset="utf-8"><title>Tests</title>
+<style>body{font:15px/1.5 system-ui;margin:2rem;max-width:60rem}.no{color:#b00020;font-weight:700}</style>
+<h1 id="sum">Running</h1><ol id="out"></ol>
+<script>/* own storage: never touch the family's saved data */
+const mem = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } } });</script>
+<script src="fixture.js"></script><script src="../js/data.js"></script><script src="../js/store.js"></script><script src="../js/plan.js"></script><script src="tests.js"></script></html>

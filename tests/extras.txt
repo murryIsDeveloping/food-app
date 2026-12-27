@@ -1,0 +1,141 @@
+# The smaller features, then every screen at desktop size.
+size 390 844
+date 2026-12-14T10:00:00
+goto #/recipe/spaghetti-bolognese
+say Slow cooker switch
+click Slow cooker
+expect /Put it on by .+ on low/.test(document.querySelector('.note').textContent)
+shot x-recipe-slow
+click Normal
+expect !document.querySelector('main').textContent.includes('Put it on by')
+click Love this meal
+expect Store.state.meta['spaghetti-bolognese'].love === true
+goto #/recipe/pea-and-ham-soup
+expect !document.querySelector('.seg') && /hands-on, 8 h slow cooker/.test(document.querySelector('.hero').textContent)
+say Quick and simple never means a wait
+goto #/meals
+click Quick & simple
+wait 200
+expect D.recipes.filter(r => D.has(r, 'q')).every(r => r.mins <= 30 && !r.ahead && !r.slowOnly)
+expect !/ahead|night before|hands-on/.test(document.querySelector('#list').textContent)
+click Vietnamese
+expect [...document.querySelectorAll('#list .meta')].every(x => x.textContent.startsWith('Vietnamese'))
+click Clear filters
+say Slow cooker choice sticks to the planned meal
+js Store.update(s => { s.draft = null; s.plan = { id: 'p', created: '2026-12-14', nights: 2, out: 1, meals: [{ uid: 'a', rid: 'spaghetti-bolognese', portions: 5, freeze: 0 }, { uid: 'b', rid: 'butter-chicken', portions: 5, freeze: 0 }], defrosts: [], days: null, shop: Store.emptyShop() }; }) && 'planned'
+goto #/recipe/spaghetti-bolognese
+click Slow cooker
+expect Store.state.plan.meals[0].slow === true
+click We cooked this
+key Escape
+goto #/
+expect /Put it on by/.test(document.querySelector('.meal').textContent)
+goto #/more/settings
+js (() => { const t = document.querySelector('[data-set=dinner]'); t.value = '19:00'; t.dispatchEvent(new Event('change', { bubbles: true })); return Store.state.settings.dinner; })()
+goto #/
+expect document.querySelector('.meal').textContent.includes(D.putOnBy('19:00', D.byId['spaghetti-bolognese'].slow.low) + ' on low')
+say Days
+click Put on days
+click css:[data-do=mealmenu]
+click Move to another day
+click Friday
+expect Store.state.plan.days[4] !== null
+shot x-week-days
+say Only what is ticked
+click Shop
+click css:.tick
+click Finish shopping
+click Only what’s ticked
+expect Object.keys(Store.state.plan.shop.bought).length === 1 && P.shopping(Store.state).buy.length > 3
+click Undo
+expect Object.keys(Store.state.plan.shop.bought).length === 0
+say Freezer by hand
+click Freezer
+click Add a frozen meal
+click css:dialog input[name=t]
+type Grandma's soup
+click Add it
+expect Store.state.stash[0].name === "Grandma's soup"
+js Store.update(s => { s.stash[0].date = '2026-09-25'; s.stash.push({ id: 'z', rid: 'butter-chicken', name: 'Butter Chicken', portions: 1, date: '2026-09-01' }); }) && ''
+expect /Eat this one soon/.test(document.querySelector('main').textContent) && /Past 3 months/.test(document.querySelector('main').textContent)
+click Fewer: portions of Butter Chicken
+expect Store.state.stash.length === 1
+click Undo
+expect Store.state.stash.length === 2
+say Restore through the screen
+goto #/more
+js (() => { window.saved = Store.exportText(); Store.update(s => { s.stash = []; s.meta = {}; }); const i = document.querySelector('[data-restore]'), d = new DataTransfer(); d.items.add(new File([saved], 'b.json')); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); })()
+wait 300
+shot x-restore
+click Restore
+expect Store.state.stash.length === 2 && Store.state.meta['spaghetti-bolognese'].love === true
+js (() => { const i = document.querySelector('[data-restore]'), d = new DataTransfer(); d.items.add(new File(['junk'], 'b.json')); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); })()
+wait 300
+expect /not a Dinner Sorted backup/.test(document.querySelector('dialog').textContent) && Store.state.stash.length === 2
+key Escape
+say Keyboard
+goto #/meals
+key Tab
+expect document.activeElement !== document.body
+say Small phone, no sideways scroll
+size 320 640
+goto #/
+expect document.documentElement.scrollWidth <= 320
+shot x-320-week
+goto #/shop
+expect document.documentElement.scrollWidth <= 320
+goto #/meals
+expect document.documentElement.scrollWidth <= 320
+goto #/recipe/spaghetti-bolognese
+expect document.documentElement.scrollWidth <= 320
+js Store.update(s => { s.draft = { step: 3, nights: 7, defrost: 0, out: 0, meals: s.plan.meals.map(m => ({ ...m })), defrosts: [], useDays: false, days: null }; }) && ''
+goto #/plan/3
+expect document.documentElement.scrollWidth <= 320
+shot x-320-match
+size 1280 860
+goto #/
+shot w-week
+goto #/plan/1
+shot w-nights
+goto #/plan/3
+shot w-match
+goto #/plan/4
+shot w-portions
+goto #/shop
+shot w-shop
+goto #/meals
+shot w-meals
+goto #/recipe/spaghetti-bolognese
+shot w-recipe
+goto #/freezer
+shot w-freezer
+goto #/more/settings
+shot w-settings
+goto #/edit/new
+shot w-form
+dark on
+goto #/plan/3
+shot w-d-match
+goto #/shop
+shot w-d-shop
+goto #/recipe/spaghetti-bolognese
+shot w-d-recipe
+goto #/
+shot w-d-week
+size 390 844
+goto #/plan/1
+shot d-nights
+goto #/plan/3
+shot d-match
+goto #/plan/4
+shot d-portions
+goto #/plan/5
+shot d-days
+goto #/edit/new
+shot d-form
+goto #/more
+shot d-more
+size 320 640
+goto #/plan/3
+shot x-320-match
+expect [...document.querySelectorAll('.foot *')].every(e => e.getBoundingClientRect().right <= 321)

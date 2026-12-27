@@ -1,0 +1,12 @@
+cdp Emulation.setDefaultBackgroundColorOverride {"color":{"r":0,"g":0,"b":0,"a":0}}
+cdp Emulation.setDeviceMetricsOverride {"width":192,"height":192,"deviceScaleFactor":1,"mobile":false}
+goto tests/icons.html
+shot icon-192
+cdp Emulation.setDeviceMetricsOverride {"width":512,"height":512,"deviceScaleFactor":1,"mobile":false}
+goto tests/icons.html?b
+shot icon-512
+goto tests/icons.html?c#mask
+shot maskable-512
+cdp Emulation.setDeviceMetricsOverride {"width":180,"height":180,"deviceScaleFactor":1,"mobile":false}
+goto tests/icons.html?d#apple
+shot apple-180

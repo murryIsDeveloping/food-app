@@ -1,0 +1,184 @@
+# Two weeks of real use on a phone, against the real recipes.
+size 390 844
+date 2026-12-13T10:00:00
+goto 
+say Week one
+shot 01-welcome
+click Plan the week
+expect location.hash === '#/plan/1'
+click Fewer: Nights out
+expect document.querySelector('main [role=status]').innerText.includes('1 night left open')
+click More: Nights out
+shot 02-nights
+click Pick some meals
+shot 03-pick
+click css:#q
+type lemongrass
+wait 200
+expect +document.querySelector('.count').innerText.split(' ')[0] > 5
+shot 03b-search
+click css:#list .add
+click Clear search
+click Slow cooker
+wait 100
+expect [...document.querySelectorAll('#list .meal')].every(x => /slow cooker/i.test(x.textContent))
+shot 04-slowfilter
+click css:#list .add
+click css:[data-val=surprise]
+shot 04b-surprise
+click See what goes well
+expect document.querySelectorAll('.why').length > 5
+shot 05-match
+js [...document.querySelectorAll('.meal')].slice(0,4).map(x => x.innerText.replace(/\n+/g,' | ')).join('\n  ')
+click css:.add[aria-pressed=false]
+js [...document.querySelectorAll('.meal')].slice(0,3).map(x => x.innerText.replace(/\n+/g,' | ')).join('\n  ')
+click css:.meal .open
+expect location.hash.startsWith('#/recipe/')
+shot 05b-recipe-from-plan
+click Pick this
+wait 500
+expect location.hash === '#/plan/3'
+expect Store.state.draft.meals.length === 4
+click Fill the rest
+expect Store.state.draft.meals.length === 5
+shot 05c-full
+click Next: portions
+expect Store.state.draft.meals.filter(m => m.slow).length >= 1
+full 06-portions
+click Make double
+expect Store.state.draft.meals.some(m => m.freeze === 5)
+click Choose a meal
+click css:dialog input
+type Spaghetti Bolognese
+shot 06b-cold
+click Use this
+expect Store.state.draft.defrosts[0].rid === 'spaghetti-bolognese'
+click Next: days
+click Put on days
+shot 07-days
+click css:.opts button
+shot 07b-chooseday
+key Escape
+click Save and make the list
+wait 300
+expect location.hash === '#/shop'
+shot 08-shop
+full 08-shop-full
+expect [...document.querySelectorAll('.tick')].some(x => /Spaghetti.*\(freezer night\)/s.test(x.textContent))
+js P.shopping(Store.state).buy.map(x => x.ing.name + ' ' + x.text).join('; ')
+click css:.tick
+click css:.items li:nth-child(2) .tick
+click css:[data-do=item]
+shot 08b-item
+click We already have this
+expect P.shopping(Store.state).check.length === 1
+click css:input[name=t]
+type Milk for coffee
+key Enter
+expect Store.state.manual.length === 1
+click Finish shopping
+shot 08c-finish
+click Yes, got it all
+expect Store.state.plan.shop.done === '2026-12-13'
+shot 09-shopdone
+click Week
+shot 10-week
+full 10-week-full
+expect [...document.querySelectorAll('.flag')].some(x => /Put it on by \d/.test(x.textContent))
+click css:[data-do=cooked]
+click 4 stars
+shot 11-cooked
+click Save
+expect Store.state.history.length === 1 && Object.values(Store.state.meta).some(m => m.rating === 4)
+click css:[data-do=mealmenu]
+shot 11b-menu
+key Escape
+click css:.meals:nth-of-type(2) [data-do=mealmenu]
+click Swap for another meal
+expect location.hash.startsWith('#/swap/')
+shot 12-swap
+click css:.add
+wait 200
+expect location.hash === '#/'
+js Store.state.plan.meals.map(m => D.byId[m.rid].name).join(', ')
+click Shop
+shot 13-shop-after-swap
+say Cook the rest, freeze some
+js Store.update(s => { for (const m of s.plan.meals.slice(0, 4)) if (!m.cooked) m.cooked = P.logCooked(s, { rid: m.rid, portions: 5, frozen: m.freeze || (D.has(D.byId[m.rid], 'z') ? 5 : 0), rating: 4, date: '2026-12-16' }).id; }) && Store.state.stash.length
+click Freezer
+shot 14-freezer
+date 2026-12-20T10:00:00
+reload
+say Week two
+click Week
+click Plan next week
+wait 200
+shot 15-week2-nights
+click Pick some meals
+shot 16-week2-pick
+click css:#results .add
+click See what goes well
+click Fill the rest
+click Next: portions
+expect !!Store.state.draft.defrosts[0].stashId
+full 17-week2-portions
+click Next: days
+click Save and make the list
+wait 300
+expect P.shopping(Store.state).check.length > 0
+js P.shopping(Store.state).check.map(x => x.ing.name + ': ' + x.note).join('\n  ')
+full 18-week2-shop
+click css:section [data-do=isout]
+expect Object.keys(Store.state.plan.shop.out).length === 1
+click Week
+click css:[data-do=eaten]
+expect Store.state.plan.defrosts[0].eaten === true
+shot 19-week2
+click Meals
+shot 20-meals
+click Favourites
+shot 20b-favourites
+click More
+shot 21-more
+click What we’ve cooked
+shot 22-history
+click Back
+click Settings
+full 23-settings
+goto #/recipe/spaghetti-bolognese
+shot 24-recipe
+full 24-recipe-full
+goto #/meals
+click Add ours
+click css:input[name=name]
+type Nonna's Pie
+click css:textarea[name=main]
+type 500g beef mince
+key Enter
+js (() => { const t = document.querySelector('textarea[name=main]'); t.value = '500g beef mince\n2 onions, diced\n1/2 bunch parsley\n3 cups purple yam'; t.dispatchEvent(new Event('input', { bubbles: true })); })()
+wait 400
+full 25-form
+click Save recipe
+wait 300
+expect document.querySelector('h1').innerText === "Nonna's Pie"
+expect D.recipes.length === 310
+shot 26-own
+reload
+expect document.querySelector('h1').innerText === "Nonna's Pie"
+say Same screens, dark
+dark on
+goto #/
+shot d-week
+goto #/shop
+shot d-shop
+goto #/meals
+shot d-meals
+goto #/freezer
+shot d-freezer
+goto #/recipe/chicken-gyros-with-tzatziki
+shot d-recipe
+goto #/more/settings
+shot d-settings
+say Nothing sideways, no codes on screen
+js (() => { const bad = []; for (const r of D.recipes) { const w = P.why({ shared: r.ids, finishes: [], extra: 1 }); if (/undefined|NaN/.test(w)) bad.push(r.id); } return bad.length + ' bad reasons'; })()
+expect document.documentElement.scrollWidth <= innerWidth

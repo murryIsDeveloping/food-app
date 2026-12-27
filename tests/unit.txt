@@ -1,0 +1,3 @@
+goto tests/index.html
+js window.RESULT ? RESULT.fails.concat(RESULT.pass + ' passed, ' + RESULT.fail + ' failed').join('\n  ') : 'did not run'
+expect window.RESULT && RESULT.fail === 0

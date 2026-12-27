@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Icon source</title><style>body{margin:0;background:transparent}svg{display:block;width:100vw;height:100vh}</style>
+<!-- Draws the app icon; tests/icons.txt photographs it. #mask = full bleed with safe margins -->
+<script>
+const mask = location.hash === '#mask', full = mask || location.hash === '#apple';
+document.write(`<svg viewBox="0 0 512 512"><rect width="512" height="512" rx="${full ? 0 : 116}" fill="#12402d"/><g transform="translate(256 256) scale(${mask ? .8 : 1}) translate(-256 -256)">
+<circle cx="256" cy="256" r="168" fill="#fbfdfa"/><path d="M256 122a134 134 0 0 1 116 201L256 256Z" fill="#d2452d"/><path d="M372 323a134 134 0 0 1-232 0L256 256Z" fill="#2d7d46"/><path d="M140 323A134 134 0 0 1 256 122v134Z" fill="#ffc526"/>
+<path d="m196 262 42 42 82-92" fill="none" stroke="#fbfdfa" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><path d="m196 262 42 42 82-92" fill="none" stroke="#12402d" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`);
+</script>

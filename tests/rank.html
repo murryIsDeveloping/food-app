@@ -1,0 +1,19 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Suggestions check</title><pre id="o"></pre>
+<script src="../data/ingredients.js"></script><script src="../js/files.js"></script>
+<script>for (const f of RECIPE_FILES) document.write('<script src="../' + f + '"><\/script>');</script>
+<script src="../js/data.js"></script><script src="../js/store.js"></script><script src="../js/plan.js"></script>
+<script>
+D.load([]); Store.state = Store.fresh();   // read-only look at the real recipes; nothing is saved
+const pick = (q, n) => D.recipes.filter(q).filter((r, i, a) => i % Math.max(1, Math.floor(a.length / n)) === 0).slice(0, n);
+const sets = { Thai: pick(r => r.cuisine === 'th', 2), Italian: pick(r => r.cuisine === 'it', 2), Indian: pick(r => r.cuisine === 'in', 2), Vietnamese: pick(r => r.cuisine === 'vn', 1), Slow: pick(r => r.type === 'stew', 2), Mixed: ['th', 'it', 'in'].map(c => D.recipes.filter(r => r.cuisine === c)[5]) };
+let o = D.recipes.length + ' recipes, ' + D.problems.length + ' problems ' + D.problems.slice(0, 5).join(' / ') + '\nloose: ' + [...new Set(D.recipes.flatMap(r => r.ids))].filter(i => D.ingredient(i).loose).join(' ') + '\n';
+const flat = r => r.name + ' [' + r.cuisine + ' ' + r.type + ' ' + r.protein + ']';
+for (const k in sets) {
+  const m = sets[k].map(r => ({ rid: r.id, portions: 5 }));
+  o += '\n== ' + k + ': ' + sets[k].map(flat).join(' + ') + '\n';
+  while (m.length < 5) { const l = P.rank(m, Store.state); if (m.length === sets[k].length) l.slice(0, 6).forEach(x => o += '   ' + x.score.toFixed(1) + ' ' + flat(x.r) + ' - ' + P.why(x) + '\n'); m.push({ rid: l[0].r.id, portions: 5 }); o += ' + ' + flat(l[0].r) + '\n'; }
+  const rnd = P.shuffle(D.recipes, 5).slice(0, 5).map(r => ({ rid: r.id, portions: 5 }));
+  o += ' things to buy: ' + P.countBuys(m, [], Store.state) + ' (random five: ' + P.countBuys(rnd, [], Store.state) + ')\n';
+}
+document.getElementById('o').textContent = window.OUT = o;
+</script>

@@ -1,0 +1,10 @@
+size 390 844
+js fetch('http://localhost:8138/food-app/index.html').then(() => 'server still up', () => 'server is down')
+goto 
+wait 800
+expect D.recipes.length > 250 && Store.state.manual[0].text === 'Milk'
+expect document.querySelector('h1').innerText.length > 0
+goto #/recipe/spaghetti-bolognese
+reload
+expect document.querySelector('h1').innerText.includes('Bolognese')
+expect document.fonts.check('700 20px Bricolage')

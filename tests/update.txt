@@ -1,0 +1,12 @@
+# After offline-1, publish a changed VERSION on the same address, then run this with the same profile.
+size 390 844
+goto 
+wait 3000
+expect document.querySelector('#update').className === 'on'
+shot update-prompt
+click Use it now
+wait 2500
+expect document.querySelector('#update').className === ''
+js caches.keys().then(k => k.join(', '))
+expect caches.keys().then(k => k.includes('someone-elses-site') && k.filter(x => x.startsWith('dinner-sorted-')).length === 1)
+expect Store.state.manual[0].text === 'Milk'
