@@ -13,4 +13,9 @@ wait 500
 expect document.querySelector('.meal .snap').naturalWidth === 600
 js location.hash = '#/recipe/' + D.recipes.filter(r => r.photo)[20].id
 wait 600
-expect !document.querySelector('.snap') && !document.querySelector('.hero.photo') && !!document.querySelector('.hero .dish')
+js new Promise(r => { const t = performance.now(), f = () => { if (!document.querySelector('.hero.photo')) r('photo given up after ' + Math.round(performance.now() - t) + ' ms'); else if (performance.now() - t > 20000) r('gave up waiting'); else setTimeout(f, 100); }; f(); })
+expect !document.querySelector('.hero .snap') && !document.querySelector('.hero.photo') && !!document.querySelector('.hero .dish')
+say Drawings work with no connection
+js (() => { window.G = D.recipes.find(r => Draw.has(r)); if (G) location.hash = '#/recipe/' + G.id; return G ? G.name : 'no drawings'; })()
+wait 600
+expect !G || document.querySelector('.hero.photo .snap').naturalWidth === 600

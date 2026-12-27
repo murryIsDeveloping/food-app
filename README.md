@@ -12,7 +12,7 @@ Then open http://localhost:8080/food-app/. Only this computer can reach it.
 
 ## Publish to GitHub Pages
 
-1. Run `bash tools/stamp.sh`. Do this before **every** publish: it lists the recipe and photo files for the app to load, and changes the version in `sw.js`, which is how installed phones notice an update.
+1. Run `bash tools/stamp.sh`. Do this before **every** publish: it lists the recipe, photo and drawing files for the app to load, and changes the version in `sw.js`, which is how installed phones notice an update.
 2. Commit and push.
 3. First time only: in the repository on GitHub, open Settings, Pages, choose "Deploy from a branch", then your main branch and `/ (root)`.
 4. After a minute or so it is at `https://<user>.github.io/<repo>/`.
@@ -33,7 +33,8 @@ Everything you save stays on that phone. More, Save a backup writes it to a file
 - `data/ingredients.js` is the ingredient catalogue and `data/recipes/*.js` the recipes. After adding a file, run `bash tools/stamp.sh`. Never rename a recipe: plans, ratings and history go by the name.
 - `data/nutrition.js` has calories for each ingredient, and how much of it is eaten where that is not all of it. A recipe with a missing value shows no figure.
 - `bash tools/validate-recipes.sh` checks them all (Git Bash).
-- Photos are `images/<recipe-name>.jpg`, 600 x 450 and under 60 KB, made with `tools/photos.ps1`. `data/photos/*.js` says who took each one and under which licence (only CC0, public domain, CC BY and CC BY-SA). A recipe without a photo shows its drawn icon.
+- Photos are `images/<recipe-name>.jpg`, 600 x 450 and under 60 KB, made with `tools/photos.ps1`. `data/photos/*.js` says who took each one and under which licence (only CC0, public domain, CC BY and CC BY-SA). A recipe without a photo shows its cartoon, or failing that its icon.
+- Cartoons are short text layouts in `data/drawings/NN.js`, one file per recipe file, drawn on the phone from the shared parts in `js/draw.js`. `bash tools/draw-sheet.sh <out folder> 08` makes pictures of a batch to check.
 - Recipe names and methods are written in our own words, each with a link to the page it came from.
 
 ## Tests

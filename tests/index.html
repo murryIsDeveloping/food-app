@@ -3,4 +3,4 @@
 <h1 id="sum">Running</h1><ol id="out"></ol>
 <script>/* own storage: never touch the family's saved data */
 const mem = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } } });</script>
-<script src="fixture.js"></script><script src="../js/data.js"></script><script src="../js/store.js"></script><script src="../js/plan.js"></script><script src="tests.js"></script></html>
+<script src="fixture.js"></script><script src="../js/data.js"></script><script src="../js/store.js"></script><script src="../js/plan.js"></script><script src="../js/draw.js"></script><script src="tests.js"></script></html>

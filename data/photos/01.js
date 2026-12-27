@@ -14,4 +14,5 @@ Spaghetti Carbonara | spaghetti-carbonara.jpg | Luca Nebuloni | CC BY 2.0 | http
 Fettuccine Alfredo | fettuccine-alfredo.jpg | Dllu | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Chicken_fettuccine_alfredo.JPG
 Pasta Primavera | pasta-primavera.jpg | Stacy Spensley from San Diego | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Pasta_primavera_(1).jpg
 Tuna, Lemon and Caper Spaghetti | tuna-lemon-and-caper-spaghetti.jpg | Adry0104 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Spaghetti_with_tuna.jpg
+Duck Ragu | duck-ragu.jpg | JIP | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fusilli_pasta_with_duck_rag%C3%B9_at_Wanda%27s.jpg
 `);

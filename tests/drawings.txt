@@ -1,0 +1,52 @@
+# Drawings for dishes without a photo. Needs at least a few layouts in data/drawings/.
+size 390 844
+date 2026-12-14T10:00:00
+goto #/meals
+wait 900
+expect Draw.problems.length === 0 || Draw.problems.join(' / ')
+js (() => { window.G = D.recipes.filter(r => Draw.has(r)); window.O = D.recipes.find(r => !r.photo && !Draw.has(r)); return G.length + ' drawings, ' + [...Draw.text.keys()].filter(k => !D.recipes.some(r => r.name === k)).length + ' for unknown dishes'; })()
+expect G.length > 10 && [...Draw.text.keys()].every(k => D.recipes.some(r => r.name === k))
+say Every layout draws and the browser can show it
+js Promise.all(G.map(r => new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth === 600 ? '' : r.name); i.onerror = () => ok(r.name); i.src = 'data:image/svg+xml,' + encodeURIComponent(Draw.svg(Draw.text.get(r.name), r.cuisine)); }))).then(l => { window.BAD = l.filter(Boolean); return BAD.join(', ') || 'all fine'; })
+expect BAD.length === 0
+say Lists only draw what is near the screen
+expect G.filter(r => Draw.ready(r)).length < G.length
+js (() => { const q = document.querySelector('#q'); q.value = G[0].name; q.dispatchEvent(new Event('input', { bubbles: true })); return G[0].name; })()
+wait 700
+expect (() => { const i = document.querySelector('#list .plate .snap'); return i && i.src.startsWith('blob:') && i.alt === '' && i.naturalWidth === 600; })()
+shot d-card
+say Recipe page
+js location.hash = '#/recipe/' + G[0].id
+wait 600
+expect (() => { const i = document.querySelector('.hero.photo .snap'); return i.naturalWidth === 600 && i.alt === 'Drawing of ' + G[0].name && Math.abs(i.clientWidth / i.clientHeight - 4 / 3) < .02; })()
+expect !document.querySelector('.credit')
+shot d-recipe
+say This week and picking
+js Store.update(s => { s.plan = { id: 'p', created: '2026-12-14', nights: 3, out: 0, meals: G.slice(0, 3).map((r, i) => ({ uid: 'a' + i, rid: r.id, portions: 5, freeze: 0 })), defrosts: [], days: null, shop: Store.emptyShop() }; }) && 'planned'
+goto #/
+wait 900
+expect document.querySelectorAll('main .snap[src^="blob:"]').length >= 3
+shot d-week
+dark on
+wait 300
+shot d-week-dark
+dark off
+say A broken layout, and a picture that will not load, leave the icon
+js (() => { Draw.text.set(G[4].name, 'glorp : 1 2'); location.hash = '#/recipe/' + G[4].id; return G[4].name; })()
+wait 500
+expect !document.querySelector('.hero.photo') && !!document.querySelector('.hero svg') && document.querySelector('h1').textContent === G[4].name
+js (() => { location.hash = '#/recipe/' + G[5].id; return G[5].name; })()
+wait 500
+js (() => { document.querySelector('.hero .snap').src = 'blob:none'; return 'broken'; })()
+wait 500
+expect !document.querySelector('.hero.photo') && !!document.querySelector('.hero svg')
+say A dish with neither, and the family's own recipes, keep the icon
+js (() => { if (O) location.hash = '#/recipe/' + O.id; return O ? O.name : 'none left'; })()
+wait 400
+expect !O || (!document.querySelector('.hero .snap') && !!document.querySelector('.hero svg'))
+expect !Draw.has({ name: G[0].name, own: true })
+say Drawings are not photos: no credit, not saved or counted
+expect !Photos.all().some(p => String(p.src || p).startsWith("blob:")) && Photos.all().length <= D.recipes.filter(r => r.photo).length
+js location.hash = '#/more/photos'
+wait 400
+expect !document.querySelector('.credits').textContent.includes(G[0].name)

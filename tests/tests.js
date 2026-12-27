@@ -108,6 +108,20 @@
     eq([S.tryUpdate(x => { x.own[0].name = 'Pic 2'; }), JSON.parse(localStorage.getItem(S.KEY)).own[0].name], [true, 'Pic 2'], 'one that fits is saved'); localStorage.setItem = set; }
   window.RAW_PHOTOS = []; D.load([]);
 
+  group = 'Drawings';
+  { const err = t => { try { Draw.svg(t, 'au'); return ''; } catch (e) { return e.message; } };
+    for (const [set, kind] of [[Draw.VESSELS, 'vessel'], [Draw.PARTS, 'part']]) { const bad = Object.keys(set).filter(k => { const x = err('plate\n' + k + (['fill', 'rim', 'lid'].includes(k) ? '' : ' : 300 200')); if (k === 'rim') return !!err('bowl\nrim'); const d = !x && new DOMParser().parseFromString(Draw.svg('plate\n' + k + (['fill', 'lid'].includes(k) ? '' : ' : 300 200'), 'th'), 'image/svg+xml'); return x || d.querySelector('parsererror') || [...d.querySelectorAll('use')].some(u => !d.getElementById(u.getAttribute('href').slice(1))) || /NaN|undefined/.test(new XMLSerializer().serializeToString(d)); }); eq(bad, [], 'every ' + kind + ' draws'); }
+    eq(Object.keys(Draw.CLOTH).filter(p => err('bg p=' + p + '\nplate')), [], 'every background draws');
+    ok(Draw.svg('bowl\nfill c=gravy\npea n=5', 'in') === Draw.svg('bowl\nfill c=gravy\npea n=5', 'in'), 'the same layout always draws the same');
+    eq(Draw.svg('def okra\npath c=green d="M0,0L9,9Z"\nend\nokra : 300 200', 'au').includes('M0,0L9,9Z'), true, 'a custom shape');
+    ok(['glorp : 1 2', 'rice : 1', 'rice', 'plate c=nocolour', 'fill c=red', 'plate\npea n=900', 'plate\npea zz=4 : 1 2', 'def a\nplate', '', 'constructor : 1 2', 'rice w=1e9 : 1 2', 'path c=red d="M0,0<script>" : 1 1', 'plate c="red\'><script>"', 'x'.repeat(5000)].every(t => err(t)), 'bad layouts are refused with a reason');
+    Draw.load(['\n# Bolognese\nplate\nmince : 300 220\n\n# Pork Larb\nglorp\n# Bolognese\nbowl\n', null, 'junk']); const b = D.byId['bolognese'], l = D.byId['pork-larb'];
+    eq([Draw.has(b), Draw.ready(b), Draw.url(b).slice(0, 5), Draw.url(b) === Draw.url(b), Draw.ready(b) === Draw.url(b)], [true, '', 'blob:', true, true], 'made on first use, then reused');
+    eq([Draw.has({ ...b, own: true }), Draw.has({ ...b, photo: {} }), Draw.has(D.byId['beef-stew'])], [false, false, false], 'own recipes, dishes with a photo and dishes without a layout are left alone');
+    const w = console.warn; console.warn = () => { }; eq([Draw.has(l), Draw.url(l), Draw.has(l), Draw.problems.length], [true, '', false, 2], 'a broken or doubled layout is noted and falls back to the icon'); console.warn = w;
+    const u = Draw.url(b); Draw.fail(u); eq(Draw.has(b), false, 'a picture the phone cannot show falls back too'); Draw.load([]); }
+
+
   group = 'Calories';
   { // 1 g-item, 1 counted, 1 ml-item in spoons, 1 g-item in cups, and rice after >>
     window.RAW_NUTRITION = '\nbeef-mince | 200\nonion | 40\nolive-oil | 800\nrice | 350\nspaghetti | 360\nwater | 0\nbad line\ncoriander | lots\n';

@@ -1,15 +1,15 @@
 /* Keeps the whole app on the phone. Run tools/stamp.sh before publishing: it changes VERSION, which is what tells
    installed phones there is something new. Saved plans live in localStorage and are never touched here. */
-const VERSION = '6f338ca1b2';
+const VERSION = '763e7a07f8';
 const PREFIX = 'dinner-sorted-', CACHE = PREFIX + VERSION, PHOTOS = PREFIX + 'photos';   // PHOTOS outlives updates
 importScripts('js/files.js');
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/files.js', 'js/photo-meta.js', 'js/data.js', 'js/store.js', 'js/plan.js', 'js/icons.js', 'js/photos.js', 'js/app.js', 'data/ingredients.js',
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/files.js', 'js/photo-meta.js', 'js/data.js', 'js/store.js', 'js/plan.js', 'js/icons.js', 'js/photos.js', 'js/draw.js', 'js/app.js', 'data/ingredients.js',
   'fonts/bricolage-latin.woff2', 'fonts/bricolage-latin-ext.woff2', 'fonts/bricolage-vietnamese.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(CACHE), get = u => fetch(new Request(u, { cache: 'reload' }));
   await Promise.all(SHELL.map(async u => { const r = await get(u); if (!r.ok) throw new Error(u + ' ' + r.status); await cache.put(u, r); }));
-  await Promise.all(self.RECIPE_FILES.concat(self.PHOTO_FILES, 'data/nutrition.js').map(async u => { const r = await get(u); if (r.ok) await cache.put(u, r); }));   // a file that does not exist is fine. Photos are not fetched here
+  await Promise.all(self.RECIPE_FILES.concat(self.PHOTO_FILES, self.DRAWING_FILES, 'data/nutrition.js').map(async u => { const r = await get(u); if (r.ok) await cache.put(u, r); }));   // a file that does not exist is fine. Photos are not fetched here
 })()));
 
 self.addEventListener('activate', e => e.waitUntil((async () => {

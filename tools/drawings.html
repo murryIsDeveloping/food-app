@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en-AU" data-theme="light"><meta charset="utf-8"><title>Drawings</title>
+<!-- Contact sheets of drawings, rendered to PNG by tools/draw-sheet.sh. ?files=08,09  ?only=Beef Rendang|...  ?view=both|cards|heads|parts  ?from=0&n=12 -->
+<link rel="stylesheet" href="../css/app.css">
+<style>body{padding:18px;width:1240px}h2{margin:4px 0 12px}h2 small{font-weight:400;color:var(--soft)}.cards{display:grid;grid-template-columns:repeat(3,374px);gap:12px 24px;margin-bottom:20px}.heads{display:grid;grid-template-columns:repeat(3,390px);gap:14px}.heads figure{margin:0}.heads img,.parts img{display:block;width:100%}.heads figcaption{font:700 15px var(--head);padding:5px 2px}.meal{content-visibility:visible!important}.bad{color:#b00020;font-weight:700;white-space:pre-wrap;margin:8px 0}
+.parts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:18px}.parts div{background:var(--sheet);border-radius:8px;padding:6px;font-size:11.5px;line-height:1.3}.parts b{font-size:14px}.parts img{aspect-ratio:4/3}.heads img{aspect-ratio:4/3}.parts img{background:#d8e2da;border-radius:5px;margin-bottom:4px}</style>
+<div id="o"></div><pre id="log" hidden></pre>
+<script src="../js/files.js"></script><script src="../js/draw.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), view = Q.get('view') || 'both', $ = document.getElementById('o'), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nums = (Q.get('files') || '').split(',').filter(Boolean), log = [];
+window.RAW_RECIPES = []; window.RAW_PHOTOS = []; window.RAW_DRAWINGS = [];
+if (view !== 'parts') { for (const f of RECIPE_FILES.concat(PHOTO_FILES)) document.write('<script src="../' + f + '"><\/script>'); for (const f of nums) document.write('<script src="../data/drawings/' + f + '.js"><\/script>'); }
+</script>
+<script>
+const uri = s => 'data:image/svg+xml,' + encodeURIComponent(s);
+if (view === 'parts') {
+  const show = Q.get('part') || 'all', box = (k, src, note) => `<div><img src="${src}"><b>${k}</b><br>${esc(note)}</div>`;
+  const size = s => { const d = document.createElement('div'); d.innerHTML = s; d.style.cssText = 'position:absolute;visibility:hidden'; document.body.append(d); const b = d.querySelector('svg>g>g:last-child').getBBox(); d.remove(); return b; };
+  const doc = (k, p) => { const o = p[3] ? ' [' + Object.entries(p[3]).map(x => x.join('=')).join(' ') + ']' : ''; return p[2] + '. c=' + p[0] + o; };
+  let h = '';
+  if (show !== 'food') { h += '<h2>Vessels <small>drawn at their usual place on the 600 x 450 canvas; the red ring is the food area</small></h2><div class="parts">';
+    for (const k in Draw.VESSELS) { const s = Draw.svg('bg p=plain c=sage\n' + k, 'au'), a = Draw.area(), r = [a.x, a.y, a.rx, a.ry].map(Math.round); h += box(k, uri(s.replace('</svg>', `<ellipse cx="${r[0]}" cy="${r[1]}" rx="${r[2]}" ry="${r[3]}" fill="none" stroke="#e00" stroke-width="4" stroke-dasharray="10 8"/></svg>`)), doc(k, Draw.VESSELS[k]) + '. Food area ' + r.join(',')); }
+    h += '</div><h2>Fills, lids and backgrounds</h2><div class="parts">';
+    for (const [t, l, nt] of [['fill', 'bowl\nfill c=redcurry', 'fill c=redcurry'], ['fill t=oil', 'pot\nfill c=redcurry t=oil', 'droplets of oil'], ['fill t=mash', 'dish\nfill c=mash t=mash', 'dish only'], ['fill t=pastry', 'dish\nfill c=pastry t=pastry', 'dish only'], ['fill t=cheese', 'dish\nfill c=cheese t=cheese', 'browned cheese'], ['lid', 'pot\nlid', 'pastry lid on a round vessel']]) h += box(t, uri(Draw.svg('bg p=plain c=sage\n' + l, 'au')), nt);
+    for (const p in Draw.CLOTH) h += box('bg p=' + p, uri(Draw.svg('bg p=' + p + '\nplate : 300 230 .5', Object.keys(Draw.BG)[Object.keys(Draw.CLOTH).indexOf(p)])), 'background'); h += '</div>'; }
+  if (show !== 'vessels') { h += '<h2>Parts <small>placed at scale 1 in a 300 x 225 window: half a drawing wide. Numbers are width x height</small></h2><div class="parts">';
+    const F = +Q.get('from') || 0; for (const k of Object.keys(Draw.PARTS).filter(k => !['fill', 'rim', 'lid'].includes(k)).slice(F, F + (+Q.get('n') || 999))) { try { const s = Draw.svg('bg p=plain c=sage\n' + k + ' : 300 ' + (k === 'pie' ? 270 : 225), 'au'), b = size(s), big = b.width > 290 || b.height > 215; h += box(k + ' ' + Math.round(b.width) + 'x' + Math.round(b.height), uri(big ? s : s.replace('viewBox="0 0 600 450"', 'viewBox="150 112.5 300 225"')), doc(k, Draw.PARTS[k]) + (big ? ' (shown at half size)' : '')); } catch (e) { h += `<div class="bad">${k}: ${esc(e.message)}</div>`; } }
+    h += '</div>'; if (Q.get('colours') !== 'no') h += '<h2>Colour names</h2><p>' + Object.entries(Draw.COLOURS).map(([k, v]) => `<span style="display:inline-block;margin:2px 10px 2px 0"><i style="display:inline-block;width:22px;height:14px;background:${v};border:1px solid #43231a;vertical-align:-2px"></i> ${k}</span>`).join('') + '</p>'; }
+  $.innerHTML = h;
+} else {
+  Draw.load(window.RAW_DRAWINGS); const cui = {}, file = {}, photo = new Set();
+  RAW_RECIPES.forEach((t, i) => { for (const m of t.matchAll(/^# ([^|\n]+?)\s*\|\s*(\w+)/gm)) cui[m[1]] = m[2]; });
+  RAW_PHOTOS.forEach(t => t.split('\n').forEach(l => { const f = l.split('|'); if (f.length > 4) photo.add(f[0].trim()); }));
+  let list = [...Draw.text.keys()]; if (Q.get('only')) list = Q.get('only').split('|'); const total = list.length; list = list.slice(+Q.get('from') || 0, (+Q.get('from') || 0) + (+Q.get('n') || 999));
+  const T0 = performance.now(); let bytes = 0;
+  const made = list.map(k => { try { if (!Draw.text.has(k)) throw new Error('no layout with this name'); if (!cui[k]) throw new Error('no recipe with exactly this name'); if (photo.has(k)) log.push('NOTE ' + k + ': has a photo, so the drawing will not be used'); const s = Draw.svg(Draw.text.get(k), cui[k]); bytes += s.length; if (s.length > 14000) log.push('WARN ' + k + ': draws ' + Math.round(s.length / 1000) + ' KB, aim for under 14'); return [k, uri(s)]; } catch (e) { log.push('ERROR ' + k + ': ' + e.message); return null; } }).filter(Boolean);
+  Draw.problems.forEach(p => log.push('ERROR ' + p)); log.push(`${made.length} of ${total} drawn, ${(performance.now() - T0).toFixed(0)} ms, average ${(bytes / 1000 / (made.length || 1)).toFixed(1)} KB`);
+  const bad = log.filter(l => /^ERROR/.test(l)); let h = bad.length ? `<div class="bad">${esc(bad.join('\n'))}</div>` : '';
+  if (view !== 'heads') h += '<h2>Card size</h2><ul class="cards">' + made.map(([k, u]) => `<li class="meal ours"><a class="open"><span class="plate ${cui[k]}"><img class="snap" src="${u}" alt=""></span><span class="txt"><h3>${esc(k)}</h3><p class="meta">Card preview</p></span></a></li>`).join('') + '</ul>';
+  if (view !== 'cards') h += '<h2>Header size</h2><div class="heads">' + made.map(([k, u]) => `<figure><img src="${u}" alt=""><figcaption>${esc(k)}</figcaption></figure>`).join('') + '</div>';
+  $.innerHTML = h;
+}
+document.getElementById('log').textContent = '@@' + Math.ceil(document.body.scrollHeight) + '\n' + log.join('\n') + '\n@@';
+</script></html>

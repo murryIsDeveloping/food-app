@@ -21,9 +21,14 @@
   const attrs = d => Object.entries(d || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
   const iconBtn = (name, icon, label, data, cls) => `<button class="round ${cls || ''}" data-do="${name}" ${attrs(data)} aria-label="${esc(label)}">${ui(icon)}</button>`;
   const stepper = (name, value, label, data, min, max) => `<div class="step" role="group" aria-label="${esc(label)}"><button data-do="${name}" data-by="-1" ${attrs(data)} data-k="${name}-${Object.values(data || {}).join('-')}-less" aria-label="Fewer: ${esc(label)}" ${value <= min ? 'disabled' : ''}>${ui('minus')}</button><output>${value}</output><button data-do="${name}" data-by="1" ${attrs(data)} data-k="${name}-${Object.values(data || {}).join('-')}-more" aria-label="More: ${esc(label)}" ${value >= max ? 'disabled' : ''}>${ui('plus')}</button></div>`;
-  // The photo sits over the drawn icon, so a missing one simply leaves the icon. Photos already seen are drawn at once, so nothing blinks.
+  // The picture sits over the drawn icon, so a missing one simply leaves the icon. Photos already seen are drawn at once, so nothing blinks.
   const shown = new Set();
-  const pic = (r, big) => { if (!r || !r.photo) return ''; const u = esc(r.photo.src), now = big || shown.has(r.photo.src); return `<img class="snap" src="${u}" alt="" width="600" height="450" ${now ? 'decoding="sync"' : 'loading="lazy" decoding="async"'}>`; };
+  const pic = (r, big) => { if (!r || !r.photo) return r ? drawn(r, big) : ''; const u = esc(r.photo.src), now = big || shown.has(r.photo.src); return `<img class="snap" src="${u}" alt="" width="600" height="450" ${now ? 'decoding="sync"' : 'loading="lazy" decoding="async"'}>`; };
+  // No photo: a cartoon. In lists it is only made as it nears the screen, then reused. One that won't draw leaves the icon.
+  const drawn = (r, big) => { if (!Draw.has(r)) return ''; const u = big ? Draw.url(r) : Draw.ready(r); return u ? snapOf(u) : big ? '' : `<i class="todraw" data-rid="${esc(r.id)}"></i>`; };
+  const snapOf = u => `<img class="snap" src="${u}" alt="" width="600" height="450" decoding="sync">`;
+  const nearScreen = new IntersectionObserver(list => list.forEach(e => { if (!e.isIntersecting) return; nearScreen.unobserve(e.target); const r = D.byId[e.target.dataset.rid], u = r && Draw.url(r); if (u) e.target.outerHTML = snapOf(u); else e.target.remove(); }), { rootMargin: '500px 0px' });
+  new MutationObserver(() => document.querySelectorAll('.todraw:not(.on)').forEach(i => { i.classList.add('on'); nearScreen.observe(i); })).observe(document.body, { childList: true, subtree: true });
   const plate = (r, icon, sm) => `<span class="plate ${r ? r.cuisine : 'none'} ${sm ? 'sm' : ''}">${dish(icon || (r ? r.type : 'bowl'))}${icon ? '' : pic(r)}</span>`;
   const head = (title, sub, right) => `<div class="top"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right || ''}</div>`;
   const empty = (icon, title, text, button) => `<div class="empty">${dish(icon)}<h2>${title}</h2><p>${text}</p>${button || ''}</div>`;
@@ -271,7 +276,7 @@
     const r = R(id), s = S();
     if (!r) return { title: 'Not found', nav: 'meals', html: empty('bowl', 'That meal isn’t here', 'It may have been removed or renamed.', go('#/meals', 'Browse meals', 'go')) };
     const m = planned(id), v = viewing[id] || (viewing[id] = { portions: m ? m.portions : s.settings.portions, freeze: m ? m.freeze : 0, slow: r.slowOnly });
-    const ph = r.photo, credit = !ph || !ph.who ? '' : `<p class="credit">Photo: <a href="${esc(ph.link)}" target="_blank" rel="noopener noreferrer">${esc(ph.who)}</a>, ${licence(ph)}, cropped</p>`;
+    const ph = r.photo, hero = pic(r, 1), credit = !ph || !ph.who ? '' : `<p class="credit">Photo: <a href="${esc(ph.link)}" target="_blank" rel="noopener noreferrer">${esc(ph.who)}</a>, ${licence(ph)}, cropped</p>`;
     const cur = m || v, slow = isSlow(cur, r), k = (v.portions + v.freeze) / r.serves, kf = v.portions / r.serves, mt = meta(id), hist = P.cooked(id, s).sort((a, b) => a.date < b.date ? 1 : -1);
     const ing = (it, sc) => `<li><b>${esc(D.amountText(it, sc))}</b><span>${esc(D.ingredient(it.id).name)}${it.note ? ` <span class="soft">${esc(it.note)}</span>` : ''}</span></li>`;
     const labels = r.tags.split('').filter(t => D.TAGS[t]).map(t => `<span>${D.TAGS[t]}</span>`).join('');
@@ -284,7 +289,7 @@
     else if (m) foot = act('cooked', 'We cooked this', 'go', { uid: m.uid, id });
     return {
       title: r.name, foot: foot && `<div class="row">${foot}</div>`, wide: true,
-      html: `<header class="hero ${r.cuisine} ${ph ? 'photo' : ''}">${ph ? pic(r, 1).replace('alt=""', `alt="${esc(r.name)}"`) : ''}<div class="bar"><button class="round" data-do="back" aria-label="Back">${ui('back')}</button><button class="round ${mt.love ? 'on' : ''}" data-do="love" data-id="${id}" data-k="love" aria-pressed="${!!mt.love}" aria-label="Love this meal">${ui('heart', mt.love ? 'fill' : '')}</button></div><div class="in">${dish(r.type)}<div><h1>${esc(r.name)}</h1><p>${D.CUISINES[r.cuisine]} · ${D.timeText(r, slow)}</p></div></div></header>
+      html: `<header class="hero ${r.cuisine} ${hero ? 'photo' : ''}">${hero.replace('alt=""', `alt="${ph ? '' : 'Drawing of '}${esc(r.name)}"`)}<div class="bar"><button class="round" data-do="back" aria-label="Back">${ui('back')}</button><button class="round ${mt.love ? 'on' : ''}" data-do="love" data-id="${id}" data-k="love" aria-pressed="${!!mt.love}" aria-label="Love this meal">${ui('heart', mt.love ? 'fill' : '')}</button></div><div class="in">${dish(r.type)}<div><h1>${esc(r.name)}</h1><p>${D.CUISINES[r.cuisine]} · ${D.timeText(r, slow)}</p></div></div></header>
         ${r.desc ? `<p class="lead">${esc(r.desc)}</p>` : ''}<div class="labels">${labels}</div>
         ${r.ahead ? `<div class="note warn">${ui('moon')}<div><b>${D.aheadText(r)}</b>${esc(r.ahead.text)}</div></div>` : ''}
         ${slowBox ? `<div class="gap-s">${slowBox}</div>` : ''}
@@ -570,7 +575,7 @@
   });
   // load and error don't bubble, so listen on the way down
   document.addEventListener('load', e => { const i = e.target; if (i.className === 'snap') { const s = i.getAttribute('src'); if (!shown.has(s)) { shown.add(s); Photos.seen(s); } } }, true);
-  document.addEventListener('error', e => { const i = e.target; if (i.className !== 'snap') return; const h = i.closest('.hero'); if (h) h.classList.remove('photo'); i.remove(); }, true);
+  document.addEventListener('error', e => { const i = e.target; if (i.className !== 'snap') return; const h = i.closest('.hero'); if (h) h.classList.remove('photo'); Draw.fail(i.getAttribute('src')); i.remove(); }, true);
   addEventListener('hashchange', () => { close(); render(); });
   addEventListener('popstate', () => { navBack = true; });
   let st; addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { if (shownHash === (location.hash || '#/')) scrolls[shownHash] = scrollY; }, 80); }, { passive: true });
@@ -578,11 +583,12 @@
   /* ---------- Start ---------- */
   let waiting = null;
   window.startApp = () => {
-    Store.load(); D.load(S().own);
+    Store.load(); D.load(S().own); Draw.load(window.RAW_DRAWINGS);
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     theme = matchMedia('(prefers-color-scheme: dark)'); theme.addEventListener('change', applyTheme); applyTheme();
     Store.subscribe(() => { applyTheme(); if (!quiet) render(); if (Store.failed) toast('This phone is out of space, so changes aren’t being saved.'); });
     if (D.problems.length) console.warn('Skipped or odd recipes:', D.problems);
+    if (Draw.problems.length) console.warn('Drawings:', Draw.problems);
     render();
     Photos.week(S()); Store.subscribe(Photos.week); addEventListener('online', () => Photos.week(S())); setTimeout(Photos.tidy, 4000);
     if (S().plan) Store.persist();

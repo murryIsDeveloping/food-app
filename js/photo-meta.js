@@ -92,6 +92,7 @@ self.PHOTO_META = {
 "doenjang-jjigae-soybean-paste-stew.jpg":"c32890:43784",
 "drunken-noodles-pad-kee-mao.jpg":"336fe8:42606",
 "dubu-jorim-braised-tofu.jpg":"41c5f6:46877",
+"duck-ragu.jpg":"c46218:41588",
 "egg-foo-young.jpg":"f53d20:55183",
 "eggplant-parmigiana.jpg":"f75ca1:39952",
 "fettuccine-alfredo.jpg":"e61ce5:43875",

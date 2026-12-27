@@ -2,6 +2,7 @@
 size 390 844
 goto 
 wait 3000
+js new Promise(r => { const t = performance.now(), f = () => { if (document.querySelector('#update').className === 'on') r('prompt after ' + Math.round(performance.now() - t) + ' ms'); else if (performance.now() - t > 20000) r('gave up waiting'); else setTimeout(f, 100); }; f(); })
 expect document.querySelector('#update').className === 'on'
 shot update-prompt
 click Use it now

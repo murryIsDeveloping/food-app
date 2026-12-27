@@ -4,18 +4,21 @@
 #   bash tools/validate-recipes.sh            (checks every file in data/recipes)
 # Also checks data/photos/<same number>.js when there is one, or give a photo file itself. With no arguments it
 # checks everything, including pictures in images/ that no photo file mentions.
+# Checks data/drawings/<same number>.js in the same way: names, parts, places, size, and any dish left with no picture at all.
+# For option names and looks, use tools/draw-sheet.sh.
 # Checks data/nutrition.js too, if it exists: with no arguments, or when you give that file.
 # Exit code 1 if there are errors. Warnings are worth a look but do not fail.
 here="$(cd "$(dirname "$0")/.." && pwd)"
 abs() { case "$1" in /*|?:*) printf '%s' "$1";; *) printf '%s/%s' "$PWD" "$1";; esac; }
 shopt -s nullglob
-targets=(); photos=(); all=0; food=""; [ $# -eq 0 ] && [ -f "$here/data/nutrition.js" ] && food="$here/data/nutrition.js"
-if [ $# -eq 0 ]; then all=1; targets=("$here"/data/recipes/*.js); photos=("$here"/data/photos/*.js)
-else for f in "$@"; do case "$f" in *nutrition.js) food="$(abs "$f")"; targets=("$here"/data/recipes/*.js);; *photos[/\\]*) photos+=("$(abs "$f")");; *) targets+=("$(abs "$f")")
-  for p in "$here"/data/photos/"$(basename "$f" | cut -c1-2)".js; do [ -f "$p" ] && [ "$(basename "$(dirname "$f")")" = recipes ] && photos+=("$p"); done;; esac; done; fi
-[ ${#targets[@]} -eq 0 ] && [ ${#photos[@]} -eq 0 ] && { echo "No recipe files to check."; exit 1; }
+targets=(); photos=(); draws=(); all=0; food=""; [ $# -eq 0 ] && [ -f "$here/data/nutrition.js" ] && food="$here/data/nutrition.js"
+if [ $# -eq 0 ]; then all=1; targets=("$here"/data/recipes/*.js); photos=("$here"/data/photos/*.js); draws=("$here"/data/drawings/*.js)
+else for f in "$@"; do case "$f" in *nutrition.js) food="$(abs "$f")"; targets=("$here"/data/recipes/*.js);; *photos[/\\]*) photos+=("$(abs "$f")");; *drawings[/\\]*) draws+=("$(abs "$f")");; *) targets+=("$(abs "$f")")
+  for p in "$here"/data/photos/"$(basename "$f" | cut -c1-2)".js; do [ -f "$p" ] && [ "$(basename "$(dirname "$f")")" = recipes ] && photos+=("$p"); done
+  p="$here/data/drawings/$(basename "$f" | cut -c1-2).js"; [ -f "$p" ] && [ "$(basename "$(dirname "$f")")" = recipes ] && draws+=("$p");; esac; done; fi
+[ ${#targets[@]} -eq 0 ] && [ ${#photos[@]} -eq 0 ] && [ ${#draws[@]} -eq 0 ] && { echo "No recipe files to check."; exit 1; }
 bad=0
-for f in "${targets[@]}" "${photos[@]}" ${food:+"$food"}; do [ -f "$f" ] || { echo "ERROR no such file: $f"; bad=1; }; done
+for f in "${targets[@]}" "${photos[@]}" "${draws[@]}" ${food:+"$food"}; do [ -f "$f" ] || { echo "ERROR no such file: $f"; bad=1; }; done
 [ $bad = 1 ] && exit 1
 
 others=()   # the rest are only read for duplicate names and links
@@ -32,9 +35,13 @@ if [ ${#photos[@]} -gt 0 ] || { [ $all = 1 ] && [ -d "$here/images" ]; }; then
   list="$(mktemp)"; trap 'rm -f "$list"' EXIT
   ( cd "$here/images" 2>/dev/null && set -- *.* && [ $# -gt 0 ] && { wc -c "$@" | awk '{ print "size|" $2 "|" $1 }'; file "$@" | sed 's/: */|/; s/^/kind|/'; md5sum "$@" | awk '{ sub(/^\*/, "", $2); print "sum|" $2 "|" $1 }'; } ) > "$list"
   args+=(kind=img "$list")
+fi
+if [ ${#photos[@]} -gt 0 ] || [ ${#draws[@]} -gt 0 ]; then
   for f in "$here"/data/photos/*.js; do skip=0; for p in "${photos[@]}"; do [ "$(basename "$p")" = "$(basename "$f")" ] && skip=1; done; [ $skip = 0 ] && args+=(kind=otherphoto "$f"); done
   for f in "${photos[@]}"; do args+=(kind=photo "$f"); done
 fi
+[ ${#draws[@]} -gt 0 ] && args+=(kind=parts "$here/js/draw.js")
+for f in "${draws[@]}"; do args+=(kind=draw "$f"); done
 [ -n "$food" ] && args+=(kind=food "$food")
 args+=(kind=end /dev/null)
 
@@ -111,7 +118,7 @@ kind == "cat" || kind == "new" {
   next
 }
 kind == "other" {
-  if ($0 ~ /^# /) { split(substr($0, 3), f, "|"); names[norm(f[1])] = cur; recname[trim(f[1])] = 1 }
+  if ($0 ~ /^# /) { split(substr($0, 3), f, "|"); names[norm(f[1])] = cur; recname[trim(f[1])] = 1; batch[trim(f[1])] = substr(cur, 1, 2) }
   else if ($0 ~ /^@ /) urls[trim(substr($0, 3))] = cur
   next
 }
@@ -164,6 +171,33 @@ kind == "otherphoto" || kind == "photo" {
   if (f[5] !~ /^https:\/\/[^ ]+\.[^ ]+\/[^ ]+$/) say("ERROR", "bad link: " f[5])
   next
 }
+kind == "parts" { if (/^    [a-z]+: ([[]|o =>)/) { p = $1; sub(/:.*/, "", p); isPart[p] = 1 } isPart["dots"] = 1; next }
+function drawn_() { if (name == "") return; if (dsize > 4000) say("ERROR", "layout is " dsize " characters; the app refuses more than 4000", dline); else if (dsize > 2500) say("WARN ", "long layout: " dsize " characters, most need under 1200", dline); if (!dlines) say("ERROR", "nothing to draw", dline); if (indef) say("ERROR", "def without end", dline) }
+kind == "draw" {
+  if (FNR == 1) { dopen = 0; name = ""; dbatch[substr(cur, 1, 2)] = 1 }
+  if (/^window\.RAW_DRAWINGS\.push\(String\.raw`$/) { dopen = 1; next }
+  if (/^`\);?$/) { drawn_(); dopen = 0; name = ""; next }
+  if (trim($0) == "" || /^window\.RAW_DRAWINGS = window\.RAW_DRAWINGS \|\| \[\];$/ || /^[ \t]*\/\//) next
+  if (!dopen) { say("ERROR", "text outside the wrapper: " substr($0, 1, 60)); next }
+  if (index($0, "`") || /\$\{/) say("ERROR", "backtick or dollar-brace is not allowed")
+  if (/^[ \t]*#/) {
+    drawn_(); name = trim(substr(trim($0), 2)); dline = FNR; dsize = dlines = indef = 0; delete mine; ndraw++
+    if (!(name in recname)) say("ERROR", "no recipe with exactly this name")
+    else if (batch[name] != substr(cur, 1, 2)) say("ERROR", "belongs in data/drawings/" batch[name] ".js")
+    if (name in hasphoto) say("ERROR", "already has a photo in " hasphoto[name] ", so remove the drawing")
+    if (name in hasdraw) say("ERROR", "drawn twice, also in " hasdraw[name]); hasdraw[name] = cur; next
+  }
+  if (name == "") { say("ERROR", "line before any # name: " substr($0, 1, 60)); next }
+  dsize += length($0) + 1; line = trim($0); split(line, f, /[ \t:]+/)
+  if (f[1] == "bg") next
+  if (f[1] == "def") { indef = 1; mine[f[2]] = 1; if (f[2] in isPart) say("ERROR", "def name is already a part: " f[2]); next }
+  if (line == "end") { indef = 0; next }
+  dlines++
+  if (!(f[1] in isPart) && !(f[1] in mine)) say("ERROR", "unknown part: " f[1])
+  gsub(/"[^"]*"/, "\"\"", line)
+  if (line ~ /:/) { sub(/^[^:]*:/, "", line); n = split(line, t, ";"); for (i = 1; i <= n; i++) if (trim(t[i]) != "" && trim(t[i]) !~ /^-?[0-9.]+[ \t]+-?[0-9.]+([ \t]+-?[0-9.]+([ \t]+-?[0-9.]+)?)?$/) say("ERROR", "place should be \"x y scale turn\": " trim(t[i])) }
+  next
+}
 kind == "check" {
   lastline = FNR; line = $0
   if (line ~ /\$\{/) say("ERROR", "dollar-brace is not allowed")
@@ -189,7 +223,7 @@ kind == "check" {
     if (tags ~ /q/ && tags ~ /x/) say("ERROR", "tagged both q (simple) and x (takes planning)")
     if (tags ~ /q/ && f[4] + 0 > 30) say("ERROR", "tagged q (simple) but takes over 30 minutes")
     if (!(f[6] in PRO)) say("ERROR", "unknown protein \"" f[6] "\"")
-    recname[name] = 1; key = norm(name)
+    recname[name] = 1; batch[name] = substr(cur, 1, 2); key = norm(name)
     if (key in names) say("ERROR", "duplicate name, also in " names[key]); names[key] = cur
     next
   }
@@ -232,6 +266,8 @@ kind == "check" {
 END {
   if (prev == "check") closeFile()
   if (nutrition) { cur = "nutrition.js"; name = ""; for (id in incat) if (!(id in kcal)) say("ERROR", "no calories for " id, 1) }
+  name = ""; for (k in recname) if ((batch[k] in dbatch) && !(k in hasphoto) && !(k in hasdraw)) { left[batch[k]]++; who[batch[k]] = who[batch[k]] "; " k }
+  for (b in left) { cur = "drawings/" b ".js"; say("WARN ", left[b] " dishes have no photo and no drawing" (all ? "" : ": " substr(who[b], 3)), 1) }
   cur = "images"; name = ""; if (all) for (i in isize) if (i != "total" && !(i in usedimg)) say("ERROR", "images/" i " is not in any data/photos file", 1)
-  print total + 0 " recipes, " nphotos + 0 " photos, " errs + 0 " errors, " warns + 0 " warnings"; exit errs ? 1 : 0 }
+  print total + 0 " recipes, " nphotos + 0 " photos, " ndraw + 0 " drawings, " errs + 0 " errors, " warns + 0 " warnings"; exit errs ? 1 : 0 }
 ' "${args[@]}"

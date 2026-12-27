@@ -12,7 +12,7 @@ js (() => { window.A = D.recipes.filter(r => r.photo); window.N = D.recipes.find
 expect performance.getEntriesByType('resource').filter(x => x.name.includes('/images/')).length < 45
 say A broken photo leaves the icon
 js (() => { const i = document.createElement('img'); i.className = 'snap'; i.src = 'images/none.jpg'; document.querySelector('#list .plate').append(i); window.broken = i; })()
-wait 400
+js new Promise(r => { const t = performance.now(), f = () => !broken.isConnected || performance.now() - t > 8000 ? r('broken photo gone after ' + Math.round(performance.now() - t) + ' ms') : setTimeout(f, 50); f(); })
 expect !broken.isConnected && !!document.querySelector('#list .plate svg')
 say Search finds words in descriptions, after names
 js (() => { const r = D.recipes.find(x => x.desc && x.descKey.split(' ').some(w => w.length > 6 && !(' ' + x.search).includes(' ' + w.replace(/s$/, '')))); window.W = r.descKey.split(' ').find(w => w.length > 6 && !(' ' + r.search).includes(' ' + w.replace(/s$/, ''))); window.WR = r.name; const q = document.querySelector('#q'); q.value = W; q.dispatchEvent(new Event('input', { bubbles: true })); return W + ' for ' + r.name; })()
