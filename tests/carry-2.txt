@@ -1,0 +1,24 @@
+size 390 844
+goto 
+wait 3500
+expect document.querySelector('#update').className === 'on' && !window.Photos
+click Use it now
+wait 2500
+expect !!window.Photos && D.recipes.length > 309
+expect localStorage.getItem(Store.KEY) === localStorage.getItem('carry-copy')
+expect JSON.stringify(Store.state) === localStorage.getItem('carry-copy')
+expect Store.state.history.concat(Store.state.plan.meals, Store.state.stash.filter(x => x.rid)).every(x => D.byId[x.rid])
+expect Object.keys(Store.state.meta).every(id => D.byId[id])
+shot carry-week
+js location.hash = '#/recipe/' + Store.state.own[0].id
+wait 300
+expect document.querySelector('h1').textContent === Store.state.own[0].name
+goto #/recipe/butter-chicken
+expect document.querySelector('[data-note]').value === 'Extra naan' && document.querySelectorAll('.hero .on').length === 1
+goto #/more/history
+expect document.querySelectorAll('main li').length === Store.state.history.length
+goto #/shop
+goto #/freezer
+goto #/plan/1
+expect Store.readBackup(localStorage.getItem('carry-copy')).own.length === Store.state.own.length
+expect caches.keys().then(k => k.filter(x => x.startsWith('dinner-sorted-')).length === 2)

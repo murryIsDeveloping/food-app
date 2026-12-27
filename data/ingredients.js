@@ -322,4 +322,26 @@ beer|Pale beer|pantry|P|ml|375|can|
 veg-oyster-sauce|Vegetarian (mushroom) oyster sauce|asian|P|ml|350|bottle|
 rock-salt|Rock salt|pantry|P|g|500|bag|
 ham-hock|Smoked ham hock|meat|F|g|0||
+ham|Leg ham, sliced|meat|F|g|0||
+tortellini|Fresh cheese tortellini|dairy|F|g|600|pack|
+pecorino|Pecorino romano|dairy|P|g|200|wedge|100
+provolone|Provolone, mild|dairy|F|g|200|pack|
+gruyere|Gruyere (or Swiss cheese)|dairy|F|g|200|block|110
+pearl-barley|Pearl barley|pantry|P|g|500|pack|200
+lentils-dried|Brown lentils, dried|pantry|P|g|500|pack|200
+corned-beef|Corned silverside|meat|F|g|0||
+achiote-paste|Achiote paste|pantry|P|g|100|pack|260
+saffron|Saffron threads|spice|P|g|1|pack|
+green-papaya|Green papaya|veg|F|g|0||
+besan|Chickpea flour (besan)|pantry|P|g|500|bag|120
+wood-ear|Dried wood ear mushrooms|asian|P|g|50|pack|
+red-bean-curd|Red fermented bean curd|asian|P|g|300|jar|240
+bean-curd-sticks|Dried bean curd sticks (foo jook)|asian|P|g|200|pack|
+doenjang|Doenjang (Korean soybean paste)|asian|P|g|500|tub|280
+chunjang|Chunjang (Korean black bean paste)|asian|P|g|300|tub|270
+lotus-root|Frozen sliced lotus root|frozen|P|g|500|bag|
+filo|Filo pastry|dairy|F|ea:sheet|18|pack|
+shortcrust|Frozen shortcrust pastry|frozen|P|ea:sheet|5|pack|
+smoked-fish|Smoked cod or haddock|sea|F|g|0||
+polenta|Fine polenta (cornmeal)|pantry|P|g|500|pack|160
 `;

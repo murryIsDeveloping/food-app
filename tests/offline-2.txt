@@ -8,3 +8,9 @@ goto #/recipe/spaghetti-bolognese
 reload
 expect document.querySelector('h1').innerText.includes('Bolognese')
 expect document.fonts.check('700 20px Bricolage')
+goto #/
+wait 500
+expect document.querySelector('.meal .snap').naturalWidth === 600
+js location.hash = '#/recipe/' + D.recipes.filter(r => r.photo)[20].id
+wait 600
+expect !document.querySelector('.snap') && !document.querySelector('.hero.photo') && !!document.querySelector('.hero .dish')

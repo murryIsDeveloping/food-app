@@ -93,6 +93,32 @@
   eq(D.readLine('2 cups purple yam').known, false, 'unknown things are kept as written');
   { const f = { id: 'own-1', name: 'Our pie', cuisine: 'au', type: 'bake', protein: 'beef', mins: 50, tags: 'q', serves: 4, main: '800g beef mince\n2 cups purple yam', fresh: '', steps: '1. Mix\n2. Bake', low: 6, high: '', slowNote: 'Easy', ahead: 0 }; D.load([f, null, {}]); const o = D.byId['own-1']; ok(o && o.own, 'own recipe loads beside broken ones'); eq(o.steps, ['Mix', 'Bake'], 'step numbers stripped'); eq(o.slow.low, 6, 'own slow cooker times'); near(P.needs(plan([meal('own-1', 8)]))['beef-mince'].qty, 1600, 'scales from its own serves'); s = start(); s.plan = plan([meal('own-1', 4)]); eq(P.shopping(s).buy.find(x => !D.ingredients[x.id] || x.ing.loose).text, '2 cups', 'unknown thing shops as written'); D.load([]); }
 
+  group = 'Descriptions and photos';
+  { const r = D.parseRecipe('# Stew A | au | stew | 20 || beef\n= Slow, dark and sticky, with café flavours.\n@ https://e.com/a\n1 onion\n- a'); eq(r.desc, 'Slow, dark and sticky, with café flavours.', 'description line'); eq(r.descKey.includes('cafe flavours'), true, 'searchable without accents'); eq([r.main.length, r.steps.length, r.source], [1, 1, 'https://e.com/a'], 'the rest of the recipe is unchanged'); }
+  window.RAW_PHOTOS = ['\nBolognese | bolognese.jpg | Ann Lee | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:A.jpg\nNot A Recipe | not-a-recipe.jpg | Bo | CC0 | https://e.com/x\nBeef Stew | ../evil.jpg | Bo | CC0 | https://e.com/x\nPork Larb | pork-larb.jpg | Bo | CC0 | javascript:alert(1)\nhalf a line | x\n'];
+  window.PHOTO_META = { 'bolognese.jpg': 'abc123:38000' }; D.load([]);
+  eq(D.byId['bolognese'].photo, { src: 'images/bolognese.jpg?v=abc123', bytes: 38000, who: 'Ann Lee', licence: 'CC BY-SA 4.0', link: 'https://commons.wikimedia.org/wiki/File:A.jpg' }, 'photo joins its recipe by name');
+  ok(!D.byId['beef-stew'].photo && !D.byId['pork-larb'].photo, 'odd file names and links are refused'); ok(D.byId['prawn-noodles'].photo == null, 'no photo is fine');
+  eq([D.licenceLink('CC BY-SA 4.0'), D.licenceLink('CC BY 3.0'), D.licenceLink('CC0'), D.licenceLink('CC BY-SA 2.0 DE'), D.licenceLink('Public domain')], ['https://creativecommons.org/licenses/by-sa/4.0/', 'https://creativecommons.org/licenses/by/3.0/', 'https://creativecommons.org/publicdomain/zero/1.0/', 'https://creativecommons.org/licenses/by-sa/2.0/de/', ''], 'licence links');
+  { const mk = photo => ({ id: 'own-p', name: 'Pic', main: '1 onion', steps: 'x', desc: 'Ours', photo }), pic = 'data:image/jpeg;base64,/9j/4AAQ';
+    D.load([mk(pic)]); eq([D.byId['own-p'].photo, D.byId['own-p'].desc], [{ src: pic }, 'Ours'], 'own photo and sentence'); D.load([mk('https://e.com/track.jpg')]); eq(D.byId['own-p'].photo, null, 'an own photo is only ever a picture kept on the phone');
+    s = start(); S.update(x => { x.own = [mk(pic)]; }); eq(S.readBackup(S.exportText()).own[0].photo, pic, 'own photos are in the backup');
+    const kept = localStorage.getItem(S.KEY), set = localStorage.setItem; localStorage.setItem = (k, v) => { if (v.length > 400000) throw new DOMException('full', 'QuotaExceededError'); set(k, v); };
+    eq([S.tryUpdate(x => { x.own[0].photo = 'y'.repeat(200000); }), localStorage.getItem(S.KEY) === kept, S.state.own[0].photo, S.failed], [false, true, pic, false], 'a photo that leaves no room for plans is refused and nothing changes');
+    eq([S.tryUpdate(x => { x.own[0].name = 'Pic 2'; }), JSON.parse(localStorage.getItem(S.KEY)).own[0].name], [true, 'Pic 2'], 'one that fits is saved'); localStorage.setItem = set; }
+  window.RAW_PHOTOS = []; D.load([]);
+
+  group = 'Calories';
+  { // 1 g-item, 1 counted, 1 ml-item in spoons, 1 g-item in cups, and rice after >>
+    window.RAW_NUTRITION = '\nbeef-mince | 200\nonion | 40\nolive-oil | 800\nrice | 350\nspaghetti | 360\nwater | 0\nbad line\ncoriander | lots\n';
+    window.RAW_RECIPES.push('# Cal Test | it | rice | 20 || beef\n500g beef-mince, 2 onion, 2tbsp olive-oil >> 1cup rice\n- a\n# Cal Fried | it | fry | 20 || beef\n500g beef-mince, 1000ml olive-oil\n- a\n# Cal Gap | it | fry | 20 || beef\n500g beef-mince, 1 lime\n- a');
+    window.RAW_NUTRITION_EATEN = 'Cal Fried | olive-oil | 0.05\nCal Test | olive-oil | 7'; const form = (main, more) => Object.assign({ id: 'own-c', name: 'C', main, steps: 'x', serves: 4 }, more), own = f => { D.load([f]); return D.byId['own-c'].kcal; };
+    D.load([]); const i = D.ingredients, has = i['olive-oil'] && i.rice.perCup === 200;
+    ok(has, 'fixture has oil and rice'); eq(D.byId['cal-test'].kcal, 420, 'grams, each, spoons, cups and the served-with rice: (1000 + 80 + 320 + 700) / 5'); eq(D.byId['cal-fried'].kcal, 280, 'only the oil that is eaten'); eq(D.byId['cal-gap'].kcal, null, 'one missing value means no figure');
+    eq(own(form('400g beef mince\n1 onion')), 210, 'own recipe, by its own portions'); eq(own(form('400g beef mince\n2 cups purple yam')), null, 'unknown ingredient means no figure'); eq(own(form('400g beef mince', { serves: '' })), null, 'no portions, no figure'); eq(own(form('400g beef mince\nrice')), null, 'an amount we had to guess, no figure'); eq(own(form('400g beef mince\n1 litre olive oil')), null, 'frying oil, no figure'); eq(own(form('500g beef mince\n1 litre olive oil', { from: 'cal-fried', serves: 5 })), 280, 'our version of a fried dish keeps its share eaten'); eq(own(form('2 cups purple yam', { kcal: '612' })), 610, 'typed in');
+    { D.load([]); const a = JSON.stringify(D.recipes.map(r => r.kcal)); window.RAW_NUTRITION = undefined; window.RAW_NUTRITION_EATEN = undefined; D.load([]); ok(a !== JSON.stringify(D.recipes.map(r => r.kcal)) && D.recipes.every(r => r.kcal === null), 'no calorie file, no figures'); }
+    window.RAW_RECIPES.pop(); D.load([]); }
+
   group = 'Backup';
   s = start(); S.update(x => { x.meta['bolognese'] = { love: true, notes: 'Extra garlic "yum"' }; x.plan = plan([meal('bolognese')]); P.logCooked(x, { rid: 'bolognese', portions: 5, frozen: 2 }); });
   const text = S.exportText(), before = JSON.parse(text); ok(before.version === 1 && before.changed, 'one versioned document with a changed time'); eq(JSON.parse(localStorage.getItem(S.KEY)), before, 'same document as the saved one');

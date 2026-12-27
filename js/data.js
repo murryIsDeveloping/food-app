@@ -49,7 +49,7 @@
   }
 
   D.parseRecipe = block => {
-    const r = { main: [], fresh: [], steps: [], source: '', freeze: '', serves: 5, tags: '', ahead: null, slow: null };
+    const r = { main: [], fresh: [], steps: [], source: '', freeze: '', serves: 5, tags: '', ahead: null, slow: null, desc: '' };
     for (const raw of block.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line) continue;
@@ -57,7 +57,8 @@
         const f = line.slice(1).split('|').map(x => x.trim());
         if (!f[0]) throw new Error('no name');
         Object.assign(r, { name: f[0], cuisine: D.CUISINES[f[1]] ? f[1] : 'au', type: D.TYPES[f[2]] ? f[2] : 'bowl', mins: parseInt(f[3], 10) || 30, tags: f[4] || '', protein: D.PROTEINS[f[5]] ? f[5] : 'mixed' });
-      } else if (line[0] === '@') { const u = line.slice(1).trim(); if (/^https?:\/\//i.test(u)) r.source = u; }
+      } else if (line[0] === '=') r.desc = line.slice(1).trim();
+      else if (line[0] === '@') { const u = line.slice(1).trim(); if (/^https?:\/\//i.test(u)) r.source = u; }
       else if (line[0] === '!') { const m = line.match(/^!\s*(\d+)\s*(?:\|\s*(.*))?$/); if (m && +m[1]) r.ahead = { mins: +m[1], text: m[2] || '' }; }
       else if (line[0] === '%') { const m = line.match(/^%\s*low\s+([\d.]+|-)\s*\|\s*high\s+([\d.]+|-)\s*(?:\|\s*(.*))?$/i); if (m && (+m[1] || +m[2])) r.slow = { low: +m[1] || 0, high: +m[2] || 0, text: m[3] || '' }; }
       else if (/^-\s/.test(line)) r.steps.push(line.slice(1).trim());
@@ -84,6 +85,7 @@
     if (r.ahead || r.slowOnly) r.tags = r.tags.replace(/q/g, '');
     r.search = D.fold([r.name, D.CUISINES[r.cuisine], D.TYPES[r.type], D.PROTEINS[r.protein], r.slow ? 'slow cooker' : '', ...r.ids.map(i => D.ingredient(i).name)].join(' '));
     r.nameKey = D.fold(r.name);
+    r.descKey = D.fold(r.desc || '');
     return r;
   };
 
@@ -125,6 +127,49 @@
       catch (e) { D.problems.push(head + ': ' + e.message); }
     }
   };
+
+  /* ---------- Calories ---------- */
+  // nutrition.js has kcal per 100 g, per 100 ml or for one, matching each ingredient's base unit, and the share of an
+  // ingredient that is eaten where that is not all of it (frying oil, brines). Anything missing means no figure at all.
+  D.parseNutrition = (values, eaten) => {
+    const rows = t => String(t || '').split(/\r?\n/).map(l => l.split('|').map(x => x.trim()));
+    const num = x => /^\d+(\.\d+)?$/.test(x || '') ? +x : null;
+    D.kcal = {}; D.eaten = {};
+    for (const [id, v] of rows(values)) if (num(v) != null) D.kcal[id] = num(v);
+    for (const [name, id, v] of rows(eaten)) if (num(v) != null && num(v) <= 1) { const k = D.slug(name); (D.eaten[k] || (D.eaten[k] = {}))[id] = num(v); }
+  };
+  const OIL_LEFT = 40;     // ml a serve: more oil than this in one of our own recipes is for frying, and we can't tell how much is eaten
+  D.calories = r => {
+    if (r.own && r.form.kcal) return Math.round(+r.form.kcal / 10) * 10 || null;
+    if (r.own && !(+r.form.serves > 0)) return null;
+    const share = D.eaten[r.own ? r.form.from : r.id] || {}; let sum = 0;
+    for (const it of r.main.concat(r.fresh)) {
+      const i = D.ingredients[it.id], v = D.kcal[it.id];
+      if (!i || i.loose || v == null || !(it.base >= 0) || it.base == null) return null;
+      const each = it.base * (i.base === 'ea' ? v : v / 100) * (it.id in share ? share[it.id] : 1) / r.serves;
+      if (r.own && ((it.guess && each > 10) || (/(^|-)oil$/.test(it.id) && !(it.id in share) && it.base / r.serves > OIL_LEFT))) return null;
+      sum += each;
+    }
+    return Math.round(sum / 10) * 10 || null;
+  };
+
+  /* ---------- Photos ---------- */
+  // One line per photo: Recipe Name | file.jpg | photographer | licence | link
+  D.parsePhotos = text => {
+    for (const line of String(text).split(/\r?\n/)) {
+      const f = line.split('|').map(x => x.trim()); if (f.length < 5) continue;
+      const r = D.byId[D.slug(f[0])];
+      if (!r || r.own || r.photo || !/^[a-z0-9-]+\.jpg$/.test(f[1]) || !/^https:\/\//.test(f[4])) { if (!r || !r.own) D.problems.push('Photo: ' + f[0]); continue; }
+      const m = ((window.PHOTO_META || {})[f[1]] || '').split(':');      // "version:bytes", written by tools/stamp.sh
+      r.photo = { src: 'images/' + f[1] + (m[0] ? '?v=' + m[0] : ''), bytes: +m[1] || 40000, who: f[2], licence: f[3], link: f[4] };
+    }
+  };
+  D.licenceLink = l => {
+    if (/^CC0/.test(l)) return 'https://creativecommons.org/publicdomain/zero/1.0/';
+    const m = l.match(/^CC (BY(?:-SA)?) (\d\.\d)(?: ([A-Za-z]+))?$/);
+    return m ? 'https://creativecommons.org/licenses/' + m[1].toLowerCase() + '/' + m[2] + '/' + (m[3] ? m[3].toLowerCase() + '/' : '') : '';
+  };
+  const OWN_PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 
   /* ---------- Amounts in words ---------- */
   const FR = ['', '¼', '½', '¾'];
@@ -244,7 +289,7 @@
     else if (D.toBase(total, unit, ing) != null) out = { amount: total, unit };
     else if (ea) out = { amount: unit === 'g' || unit === 'ml' ? Math.max(.25, Math.round(total / (EACH[ing.id] || (ing.pack === 1 ? 400 : 150)) * 4) / 4) : unit === 'cup' ? Math.max(.5, total * .5) : .25, unit: '' };
     else out = { amount: Math.round(total * (ML[unit] || 1) * (ing.base === 'g' && unit !== 'g' && unit !== 'ml' ? .6 : 1)) || 1, unit: ing.base };
-    return { id: ing.id, amount: out.amount, unit: out.unit, base: D.toBase(out.amount, out.unit, ing), note, text: original, known: true };
+    return { id: ing.id, amount: out.amount, unit: out.unit, base: D.toBase(out.amount, out.unit, ing), note, text: original, known: true, guess: amount == null };
   };
 
   D.fromForm = f => {
@@ -253,7 +298,7 @@
     const slow = +f.low || +f.high ? { low: +f.low || 0, high: +f.high || 0, text: String(f.slowNote || '').trim() } : null;
     return D.finishRecipe({
       id: f.id, own: true, name: f.name.trim(), cuisine: D.CUISINES[f.cuisine] ? f.cuisine : 'au', type: D.TYPES[f.type] ? f.type : 'bowl', mins: +f.mins || 30, tags: f.tags || '',
-      protein: D.PROTEINS[f.protein] ? f.protein : 'mixed', serves: +f.serves || 5, source: /^https?:\/\//i.test(f.source || '') ? f.source : '', freeze: f.freeze || '',
+      protein: D.PROTEINS[f.protein] ? f.protein : 'mixed', serves: +f.serves || 5, source: /^https?:\/\//i.test(f.source || '') ? f.source : '', freeze: f.freeze || '', desc: String(f.desc || '').trim(), photo: OWN_PHOTO.test(f.photo || '') ? { src: f.photo } : null,
       ahead: +f.ahead ? { mins: +f.ahead * 60, text: '' } : null, slow, slowOnly: !!f.slowOnly,
       steps: String(f.steps || '').split(/\n/).map(s => s.trim().replace(/^(\d+[.)]|[-*•])\s*/, '')).filter(Boolean), main: read(f.main), fresh: read(f.fresh), form: f
     });
@@ -268,6 +313,9 @@
       try { const r = D.fromForm(f); D.recipes = D.recipes.filter(x => x.id !== r.id); delete D.byId[r.id]; D.addRecipe(r); }
       catch (e) { D.problems.push((f && f.name) + ': ' + e.message); }
     }
+    for (const t of window.RAW_PHOTOS || []) D.parsePhotos(t);
+    D.parseNutrition(window.RAW_NUTRITION, window.RAW_NUTRITION_EATEN);
+    for (const r of D.recipes) r.kcal = D.calories(r);
     // How telling an ingredient is: garlic is in everything, tamarind is not. 0 to 1.
     const df = {}, n = D.recipes.length;
     for (const r of D.recipes) for (const i of r.ids) df[i] = (df[i] || 0) + 1;

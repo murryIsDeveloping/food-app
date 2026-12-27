@@ -1,6 +1,7 @@
 window.RAW_RECIPES.push(String.raw`
 
 # Cottage Pie | au | bake | 110 | zyk | beef
+= Beef mince in thick, savoury red wine gravy under a golden, cheesy mashed potato top.
 @ https://www.recipetineats.com/cottage-pie/
 800g beef-mince, 1 onion, 2 garlic, 1 carrot, 1 celery, 40g flour, 55g tomato-paste, 500ml beef-stock, 125ml red-wine, 1.5tbsp worcestershire, 3 thyme, 2 bay, 1.5tbsp olive-oil, 1200g potato, 165ml milk, 60g butter, 20g parmesan
 - Finely chop the veg. Soften onion and garlic in oil 1 min, then carrot and celery 3 min. Brown the mince on high.
@@ -11,6 +12,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze assembled, before baking. Thaw, then bake as above.
 
 # Beef and Red Wine Stew | au | stew | 170 | zykow | beef
+= Fall-apart chunks of chuck with carrots and potatoes in a rich, dark gravy.
 @ https://www.recipetineats.com/beef-stew/
 % low 10 | high 6 | Brown the beef first. Boil the wine down to about 125ml. Use 500ml stock. Everything goes in together, potatoes underneath.
 1000g beef-chuck, 1 onion, 4 garlic, 3 carrot, 2 celery, 400g potato, 45g flour, 650ml beef-stock, 420ml red-wine, 2tsp worcestershire, 2tbsp tomato-paste, 2 bay, 4 thyme, 2.5tbsp olive-oil
@@ -22,6 +24,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze up to 3 months. Thaw fully before reheating.
 
 # Beef Stroganoff | au | pasta | 35 | yck | beef
+= Quick-seared steak strips and golden mushrooms in a tangy sour cream sauce over ribbon pasta.
 @ https://www.recipetineats.com/beef-stroganoff/
 750g beef-steak, 1 onion, 350g mushroom, 60g butter, 2.5tbsp flour, 550ml beef-stock, 1tbsp dijon, 200g sour-cream, 2tbsp oil >> 400g fettuccine
 - Pound steak thin and cut into 5mm strips. Season. Sear in hot oil in batches, 30 sec a side. Remove while still pink.
@@ -31,6 +34,7 @@ window.RAW_RECIPES.push(String.raw`
 - Serve over cooked fettuccine.
 
 # Chilli con Carne | au | stew | 60 | zysow | beef
+= Smoky, cumin-spiced mince and kidney beans in thick tomato sauce, served on rice with sour cream.
 @ https://www.recipetineats.com/chilli-con-carne/
 % low 6 | high - | Cook the onion, capsicum, mince and spices first. Use only 60ml stock. Then everything goes in. Up to 8 hours is fine.
 700g beef-mince, 1 onion, 4 garlic, 1 capsicum, 3tbsp tomato-paste, 2 canned-tomato, 2 kidney-beans, 180ml beef-stock, 2tsp sugar, 1.5tsp cayenne, 1.5tbsp paprika, 1.5tbsp cumin, 2tsp garlic-powder, 2tsp onion-powder, 2tsp oregano, 1tbsp olive-oil >> 400g rice, 120g sour-cream, 0.5 coriander
@@ -41,6 +45,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze the chilli only. Thaw and reheat on the stove.
 
 # Glazed Meatloaf | au | bake | 105 | zyk | beef
+= Soft, juicy slices of herby beef mince with a sticky sweet and tangy tomato sauce coating.
 @ https://www.recipetineats.com/meatloaf-recipe/
 1000g beef-mince, 60g panko, 1 onion (grated), 2 egg, 3 garlic, 1tsp worcestershire, 180ml tomato-sauce, 0.25 parsley, 4 thyme, 1tsp black-pepper, 1.5tbsp red-wine-vinegar, 1tbsp brown-sugar >> 1000g potato, 400g green-beans
 - For the glaze, mix 120ml of the tomato sauce with vinegar and sugar.
@@ -51,6 +56,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze cooked slices, wrapped. Thaw, then reheat covered.
 
 # Bangers and Mash with Onion Gravy | au | fry | 40 | yck | pork
+= Browned sausages on buttery potato, covered in a savoury sauce full of soft golden onions.
 @ https://www.recipetineats.com/bangers-and-mash-sausage-with-onion-gravy/
 900g sausages, 1.5 onion, 3 garlic, 4tbsp flour, 625ml beef-stock, 0.5tsp dark-soy, 90g butter, 2tsp oil, 1200g potato, 150ml milk, 300g peas
 - Boil potato chunks 15 min until soft. Mash with 60g of the butter and the milk.
@@ -60,6 +66,7 @@ window.RAW_RECIPES.push(String.raw`
 - Serve sausages on mash with gravy and boiled peas.
 
 # Garlic Herb Roast Chicken | au | roast | 120 | yk | chicken
+= Golden, crisp-skinned bird basted in butter, sage and rosemary, with lemony white wine pan juices.
 @ https://www.recipetineats.com/roast-chicken/
 1 chicken-whole, 100g butter (melted), 13 garlic, 0.25 sage, 5 rosemary, 0.25 parsley, 1 lemon, 250ml white-wine, 1 onion, 2tsp olive-oil >> 1000g potato, 400g green-beans
 - Mince 3 garlic cloves. Mix with butter, chopped sage, parsley, a third of the rosemary and the juice of half the lemon.
@@ -69,6 +76,7 @@ window.RAW_RECIPES.push(String.raw`
 - Rest 15 min. Serve with pan juices, boiled potato and beans.
 
 # Rosemary Roast Lamb with Gravy | au | roast | 150 | yk | lamb
+= Pink, tender leg slices with a savoury pan sauce thickened with sweet roasted garlic.
 @ https://www.recipetineats.com/roast-lamb-leg-with-gravy/
 2200g lamb-leg (bone in), 6 rosemary, 23 garlic, 2tbsp olive-oil, 4tbsp flour, 600ml beef-stock >> 1000g potato, 300g peas
 - Take lamb out of the fridge 30-60 min ahead. Rub with oil, half the rosemary, chopped, and 3 minced garlic cloves. Season.
@@ -78,6 +86,7 @@ window.RAW_RECIPES.push(String.raw`
 - Slice and serve with gravy, boiled potato and peas.
 
 # Beef Burgers with Caramelised Onion | au | burger | 35 | yck | beef
+= Thick, juicy patties with melted cheddar, sweet browned onions, gherkins and salad in toasted buns.
 @ https://www.recipetineats.com/hamburger-recipe/
 1000g beef-mince, 3 onion, 2tbsp oil, 120g cheddar >> 5 burger-buns, 0.5 lettuce, 2 tomato, 100g gherkins, 5tbsp tomato-sauce
 - Shape mince gently into 5 wide patties. Season well and press a dent in the middle.
@@ -86,6 +95,7 @@ window.RAW_RECIPES.push(String.raw`
 - Toast the buns. Stack with tomato sauce, lettuce, tomato, patty, onion and gherkins.
 
 # Baked Mac and Cheese | au | bake | 55 | zyckv | veg
+= Short pasta in a creamy cheddar and mozzarella sauce under a crunchy, buttery crumb.
 @ https://www.recipetineats.com/baked-mac-and-cheese/
 350g macaroni, 140g butter, 55g flour, 1000ml milk (warm), 280g cheddar, 140g mozzarella, 1.5tsp garlic-powder, 1tsp onion-powder, 1tsp dijon, 60g panko
 - Boil macaroni 1 min less than the packet says. Drain and toss with 20g of the butter.
@@ -95,6 +105,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze before baking. Thaw, bake covered 15 min, then uncovered 25 min.
 
 # Chicken and Leek Pie | au | bake | 140 | zyckx | chicken
+= Tender chicken, sweet leeks and bacon in a creamy mustard sauce under flaky puff pastry.
 @ https://www.recipetineats.com/chicken-and-leek-pie/
 750g chicken-thigh, 80g bacon, 2 leek, 2 celery, 2 garlic, 50g butter, 80ml white-wine, 30g flour, 3tsp dijon, 2 thyme, 2 bay, 240ml chicken-stock, 240ml cream, 2 puff-pastry, 1 egg
 - Sear bite-size chicken in half the butter on high until just white outside. Remove. Cook chopped bacon 1 min.
@@ -105,6 +116,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze unbaked with the lid on, up to 3 months. Thaw in the fridge, then bake.
 
 # Slow Cooker BBQ Pulled Pork | au | burger | 60 | zyckw | pork
+= Soft shredded pork shoulder in a sweet, smoky, tangy sauce, piled into buns with creamy slaw.
 @ https://www.recipetineats.com/pulled-pork-with-bbq-sauce/
 % low 8 | high - | No browning needed. A boneless 1.5kg piece takes about 8 hours; start checking at 7. Make the sauce while it cooks.
 1500g pork-shoulder (boneless piece), 240ml beer, 120g brown-sugar, 2tsp paprika, 1tbsp garlic-powder, 1tsp onion-powder, 0.5tsp cumin, 1tsp black-pepper, 300ml tomato-sauce, 100ml white-vinegar, 2tsp worcestershire, 1tbsp dijon >> 6 burger-buns, 400g cabbage, 2 carrot, 80g mayo
@@ -116,6 +128,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze the sauced pork. Thaw, then microwave so it stays moist.
 
 # Sticky New Orleans Wings | au | bake | 65 | ck | chicken
+= Oven-baked chicken wings in garlic butter, brown sugar, paprika and herbs, with just a little heat.
 @ https://www.recipetineats.com/new-orleans-chicken-wings/
 1600g chicken-wings, 65g butter (melted), 3 garlic, 2tbsp brown-sugar, 3tsp paprika, 1.5tsp garlic-powder, 1.5tsp onion-powder, 0.75tsp black-pepper, 3 thyme, 0.75tsp oregano, 0.25tsp cayenne >> 5 corn-cob, 0.25 parsley
 - Mix sugar, paprika, garlic powder, onion powder, pepper, thyme leaves, oregano and cayenne with salt. Toss through the wings.
@@ -124,6 +137,7 @@ window.RAW_RECIPES.push(String.raw`
 - Pour over the tray juices and scatter with parsley. Serve with boiled corn cobs.
 
 # Creamy Pumpkin Soup | au | soup | 30 | zhkvoq | veg
+= Smooth, gently sweet and velvety, blended with onion, garlic and cream, with crusty bread for dipping.
 @ https://www.recipetineats.com/classic-pumpkin-soup/
 1200g pumpkin, 1 onion, 2 garlic, 710ml veg-stock, 150ml cream >> 1 bread
 - Peel pumpkin and cut into 4cm chunks. Put in a pot with sliced onion, garlic, stock and 240ml water.
@@ -133,6 +147,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze up to 3 months. Loosen with water when reheating.
 
 # Chicken Noodle Soup | au | soup | 60 | zhko | chicken
+= Clear, herby broth with shredded chicken, carrot, celery and soft egg noodles.
 @ https://www.recipetineats.com/chicken-and-vegetable-noodle-soup/
 800g chicken-bone-in, 1 onion, 2 garlic, 5 celery, 4 carrot, 6 thyme, 2tsp oregano, 750ml chicken-stock, 1.5tbsp olive-oil >> 200g egg-noodles, 0.25 parsley
 - Season chicken and brown in oil, 2 min a side. Remove and pour off most of the fat.
@@ -143,6 +158,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze the soup without noodles. Cook fresh noodles to serve.
 
 # Beer Battered Fish and Chips | au | fry | 75 | ckx | fish
+= White fish in a light, very crisp coating, with oven-baked potato chips and gherkin mayo.
 @ https://www.recipetineats.com/crispy-beer-battered-fish/
 850g white-fish, 90g rice-flour, 120g flour, 1.5tsp baking-powder, 310ml beer (ice cold), 1000ml oil, 1000g potato, 3tbsp olive-oil >> 1 lemon, 120g mayo, 40g gherkins
 - Cut potatoes into thick chips and toss with olive oil and salt. Bake at 220C for 35-45 min, turning once, until golden.
@@ -152,6 +168,7 @@ window.RAW_RECIPES.push(String.raw`
 - Mix mayo with chopped gherkins. Serve with lemon wedges.
 
 # Chicken Cobb Salad | au | salad | 50 | fk | chicken
+= Rows of poached chicken, crisp bacon, egg, avocado and feta on cos with a mustard dressing.
 @ https://www.recipetineats.com/cobb-salad/
 800g chicken-breast, 250g bacon, 5 egg, 2 cos, 3 tomato, 2 avocado, 200g feta, 1 shallot, 1tbsp dijon, 90ml olive-oil, 90ml red-wine-vinegar, 0.5tsp sugar
 - Lower chicken into boiling water, turn off the heat, cover and leave 20 min, until 75C inside with no pink. Cool and cube.
@@ -160,6 +177,7 @@ window.RAW_RECIPES.push(String.raw`
 - Lay chopped cos on a platter. Top with rows of egg, bacon, avocado, tomato and chicken. Crumble over feta and serve with dressing.
 
 # Chicken Kale Salad with Crispy Chickpeas | au | salad | 60 | fhk | chicken
+= Shredded chicken, roasted tomatoes and crunchy spiced chickpeas on soft greens with lemony tahini parmesan dressing.
 @ https://www.recipetineats.com/chicken-kale-salad/
 700g chicken-breast, 2 kale, 0.5 red-onion, 500g cherry-tomato, 2 chickpeas, 5 egg, 1tsp smoked-paprika, 0.5tsp garlic-powder, 0.5tsp onion-powder, 90g tahini, 1.5 lemon, 60g parmesan, 2 garlic, 130ml olive-oil
 - Simmer chicken very gently in water 15 min, then rest off the heat, covered, 10 min, until 75C inside with no pink. Shred. Boil eggs 8 min.
@@ -169,6 +187,7 @@ window.RAW_RECIPES.push(String.raw`
 - Toss kale, sliced onion, chicken and tomatoes with dressing. Top with chickpeas, halved eggs and remaining parmesan.
 
 # Chicken Fajitas | mx | grill | 35 | fkx | chicken
+= Citrus and cumin marinated chicken with charred capsicum and onion, wrapped in warm tortillas with avocado.
 @ https://www.recipetineats.com/chicken-fajitas/
 ! 60 | Marinate 1 hour, or overnight
 900g chicken-thigh, 4 lime, 1 orange, 2 garlic, 1.5tsp cumin, 0.5tsp black-pepper, 5tbsp olive-oil, 4 capsicum, 1 onion >> 10 tortillas, 2 avocado, 150g sour-cream
@@ -178,6 +197,7 @@ window.RAW_RECIPES.push(String.raw`
 - Fill warm tortillas with veg, chicken, avocado and sour cream. Serve with lime wedges.
 
 # Beef Barbacoa Tacos | mx | stew | 230 | zysw | beef
+= Slow-cooked shredded beef in a smoky, tangy chipotle and lime sauce, tucked into warm tortillas.
 @ https://www.recipetineats.com/beef-barbacoa/
 % low 8 | high 6 | Browning is optional. Pour the blended sauce over the beef, add bay and keep it mostly submerged. Reduce the sauce if thin.
 1200g beef-chuck, 2.5tbsp chipotle, 110ml beef-stock, 75ml white-vinegar, 2 lime, 4 garlic, 2tsp cumin, 1tsp oregano, 5 cloves (ground), 3 bay, 1tbsp oil >> 10 tortillas, 200g red-cabbage, 2 avocado, 0.5 coriander
@@ -189,6 +209,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze shredded beef in its sauce.
 
 # Chicken Enchiladas | mx | bake | 70 | zyckx | chicken
+= Rolled tortillas filled with spiced chicken, beans and corn, baked in tomato sauce under melted cheddar.
 @ https://www.recipetineats.com/chicken-enchiladas/
 750g chicken-breast, 10 tortillas, 1 onion, 2 garlic, 1 capsicum, 1 black-beans, 250g corn, 250g cheddar, 3tbsp flour, 500ml chicken-stock, 375ml passata, 1tbsp cumin, 1tbsp paprika, 1tbsp oregano, 1tsp garlic-powder, 1tsp onion-powder, 4tbsp olive-oil >> 0.5 coriander
 - Mix the spices, oregano and 1tsp salt. Cook flour in half the oil 20 sec. Whisk in stock, passata and 2tbsp spice mix. Simmer 4 min until syrupy.
@@ -199,6 +220,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze rolls and sauce separately. Thaw, pour sauce over, add cheese and bake.
 
 # Chipotle Lime Fish Tacos | mx | fry | 45 | fhs | fish
+= Smoky, zesty pan-fried fish in warm tortillas with crunchy pickled cabbage and spicy sour cream.
 @ https://www.recipetineats.com/marinated-fish-tacos/
 800g white-fish, 3 lime, 1tbsp chipotle, 1 green-chilli, 0.5 coriander, 2 garlic, 4tbsp olive-oil >> 10 tortillas, 350g red-cabbage, 4 spring-onion, 2tbsp red-wine-vinegar, 220g sour-cream, 2tbsp sriracha
 - Mix zest of 1 lime and juice of 2 with chipotle, chopped chilli, garlic, half the coriander and 3tbsp oil. Marinate fish 20 min.
@@ -208,6 +230,7 @@ window.RAW_RECIPES.push(String.raw`
 - Fill warm tortillas with cabbage, fish, sauce and remaining coriander. Serve with lime wedges.
 
 # Beef and Bean Burritos | mx | fry | 60 | zyck | beef
+= Big toasted tortilla rolls packed with cumin-spiced mince, rice, black beans, corn and cheddar.
 @ https://www.recipetineats.com/beef-burritos/
 700g beef-mince, 10 tortillas, 250g rice, 0.5 onion, 0.5 red-onion, 3 garlic, 3tbsp tomato-paste, 1.5tsp onion-powder, 1.5tsp oregano, 3tsp cumin, 3tsp paprika, 1 black-beans, 200g corn, 200g cabbage, 3 tomato, 200g cheddar, 2tsp olive-oil
 - Cook the rice and spread out to cool. Thaw the corn and drain the beans.
@@ -218,6 +241,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Leave out the tomato. Wrap and freeze the same day. Thaw overnight in the fridge, then 180C in foil 30-40 min until steaming.
 
 # One Pot Mexican Chicken and Rice | mx | rice | 65 | yko | chicken
+= Paprika-rubbed chicken baked on tomatoey rice with corn, black beans and a squeeze of lime.
 @ https://www.recipetineats.com/one-pot-mexican-chicken-rice/
 1100g chicken-bone-in, 1 onion, 1 garlic, 1 capsicum, 200g basmati, 240ml chicken-stock, 180ml passata, 150g corn, 1 black-beans, 2 lime, 2tsp garlic-powder, 2tsp paprika, 2tsp cumin, 2tbsp olive-oil >> 0.5 coriander
 - Mix garlic powder, paprika, cumin and 1.5tsp salt. Rub two thirds over the chicken with half the oil and juice of half a lime.
@@ -227,6 +251,7 @@ window.RAW_RECIPES.push(String.raw`
 - Squeeze over the remaining lime and scatter with coriander.
 
 # Mexican Chicken Avocado Salad | mx | salad | 55 | fh | chicken
+= Smoky chipotle chicken over crisp cos with creamy avocado, corn, tomatoes and a honey lime dressing.
 @ https://www.recipetineats.com/mexican-chicken-avocado-salad/
 800g chicken-breast, 2 lime, 1.5tbsp honey, 120ml olive-oil, 2 garlic, 2tsp chipotle, 1tsp oregano, 0.5tsp cumin, 2 avocado, 250g cherry-tomato, 200g corn, 1 red-onion, 1 coriander, 2 cos
 - Shake lime juice, honey, 100ml oil and garlic in a jar and season.
@@ -236,6 +261,7 @@ window.RAW_RECIPES.push(String.raw`
 - Pile onto chopped cos with the chicken. Add remaining coriander and dressing.
 
 # Beef Moussaka | gr | bake | 150 | zykx | beef
+= Layers of soft baked eggplant and cinnamon-scented tomato mince under a thick, golden white sauce.
 @ https://www.recipetineats.com/moussaka-greek-eggplant-beef-bake/
 3 eggplant, 700g beef-mince, 1 onion, 3 garlic, 125ml red-wine, 1 canned-tomato, 3tbsp tomato-paste, 250ml beef-stock, 2 bay, 1.5tsp sugar, 2tsp oregano, 0.5tsp cinnamon-ground, 3tbsp olive-oil, 60g butter, 40g flour, 625ml milk, 50g parmesan, 2 egg, 0.25tsp nutmeg, 25g panko
 - Slice eggplant 0.75cm thick, salt 30 min and pat dry. Brush with 2tbsp oil and bake at 240C for 15-20 min.
@@ -246,6 +272,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Bake, cool and freeze. Thaw, then 180C for 25 min until hot through.
 
 # Greek Meatballs (Keftedes) | gr | fry | 50 | zk | beef
+= Juicy beef and pork balls with mint, parsley and oregano, served in pita with yoghurt.
 @ https://www.recipetineats.com/greek-meatballs/
 500g beef-mince, 200g pork-mince, 1 red-onion (grated), 2 garlic, 60g panko, 1 egg, 0.5 parsley, 0.25 mint, 0.5tsp oregano, 65g flour, 4tbsp olive-oil >> 5 pita, 300g yoghurt, 2 cucumber, 3 tomato
 - Knead both minces with onion and juices, minced garlic, panko, egg, chopped herbs, oregano, 1tbsp of the oil and salt until smooth.
@@ -255,6 +282,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze meatballs cooked or raw. Thaw first.
 
 # Chicken Gyros with Tzatziki | gr | grill | 40 | fhkx | chicken
+= Lemon and oregano marinated chicken in warm pita with garlicky cucumber yoghurt and fresh salad.
 @ https://www.recipetineats.com/greek-chicken-gyros-with-tzatziki/
 ! 120 | Marinate 2 hours, or overnight
 1000g chicken-thigh, 4 garlic, 1tbsp red-wine-vinegar, 1.5 lemon, 3tbsp olive-oil, 360g yoghurt, 1.5tbsp oregano >> 4 cucumber, 3 tomato, 0.5 red-onion, 0.5 parsley, 5 pita
@@ -265,6 +293,7 @@ window.RAW_RECIPES.push(String.raw`
 - Roll in warm pita with salad and tzatziki.
 
 # Greek Lemon Chicken and Rice | gr | rice | 95 | yko | chicken
+= Golden chicken baked on top of rice that soaks up lemon, garlic, oregano and stock.
 @ https://www.recipetineats.com/one-pot-greek-chicken-lemon-rice/
 1100g chicken-bone-in, 2 lemon, 2tbsp oregano, 4 garlic, 1 onion, 200g basmati, 400ml chicken-stock, 1.5tbsp olive-oil >> 0.25 parsley
 - Marinate chicken in lemon zest, 60ml lemon juice, garlic, half the oregano and salt for at least 20 min.
@@ -274,6 +303,7 @@ window.RAW_RECIPES.push(String.raw`
 - Rest 5-10 min and scatter with parsley.
 
 # Greek Tuna Salad with Creamy Feta | gr | salad | 25 | fhkq | fish
+= Chunky tuna, kale, olives, cucumber and capsicum in a salty, lemony blended cheese dressing.
 @ https://www.recipetineats.com/mediterranean-tuna-salad-with-creamy-feta-dressing/
 4 tuna, 1 kale, 3 tomato, 1 capsicum, 2 cucumber, 1 parsley, 120g olives, 200g feta, 1.5 lemon, 80ml olive-oil, 1 garlic >> 5 pita
 - Blend 130g of the feta with lemon juice, oil and garlic until smooth. Thin with a little water if needed.
@@ -282,6 +312,7 @@ window.RAW_RECIPES.push(String.raw`
 - Fold in drained tuna, keeping it chunky. Serve with warm pita.
 
 # Lamb and Apricot Tagine | me | stew | 150 | zy | lamb
+= Tender Moroccan-style lamb in a warmly spiced, slightly sweet sauce with dried fruit, over couscous.
 @ https://www.recipetineats.com/lamb-tagine/
 1000g lamb-diced, 2 onion, 3 garlic, 1.5tbsp tomato-paste, 2tsp ginger (grated), 2 cinnamon, 600ml chicken-stock, 170g dried-apricots, 1 lemon, 1tbsp coriander-ground, 1tbsp cumin, 10 cardamom, 2tsp turmeric, 1.5tsp fennel-seeds, 0.5tsp cayenne, 4 cloves, 3tbsp oil >> 400g couscous, 60g pine-nuts, 0.5 coriander
 - Grind cardamom seeds, fennel seeds and cloves. Mix with the ground spices. Season lamb and brown in oil in batches, 3 min each.
@@ -292,6 +323,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze the tagine up to 3 months. Reheat covered at 150C.
 
 # Chicken Shawarma Bowls | me | bowl | 35 | fhx | chicken
+= Charred chicken with cumin, cardamom and smoked paprika, over crisp salad with garlic yoghurt and pita.
 @ https://www.recipetineats.com/chicken-sharwama-middle-eastern/
 ! 180 | Marinate at least 3 hours, or overnight
 1000g chicken-thigh, 2 garlic, 3tsp coriander-ground, 3tsp cumin, 10 cardamom, 0.5tsp cayenne, 2tsp smoked-paprika, 1.5 lemon, 4tbsp olive-oil >> 1 cos, 3 tomato, 1 red-onion, 250g yoghurt, 5 pita
@@ -302,6 +334,7 @@ window.RAW_RECIPES.push(String.raw`
 - Serve over sliced cos, tomato and onion with yoghurt sauce and warm torn pita.
 
 # Lamb Kofta Tray Bake | me | bake | 45 | yk | lamb
+= Cumin and cinnamon spiced lamb meatballs roasted with capsicum and onion, served in pita with yoghurt.
 @ https://www.recipetineats.com/tray-bake-dinner-lamb-kofta-meatballs/
 750g lamb-mince, 1 onion (grated), 25g panko, 3 garlic, 0.5 coriander, 1tbsp cumin, 1tbsp coriander-ground, 1tbsp paprika, 2tsp cinnamon-ground, 0.5tsp black-pepper, 3 capsicum, 1 red-onion, 2tbsp olive-oil >> 5 pita, 0.5 lettuce, 2 tomato, 250g yoghurt
 - Mix mince with grated onion, panko, minced garlic, chopped coriander, all the spices and 1tsp salt. Roll into 24 balls.
@@ -310,6 +343,7 @@ window.RAW_RECIPES.push(String.raw`
 - Serve in warm pita with shredded lettuce, tomato and yoghurt.
 
 # Shakshuka | me | stew | 40 | hkvo | egg
+= Eggs gently cooked in a thick, cumin-spiced tomato and capsicum sauce, scooped up with bread.
 @ https://www.recipetineats.com/shakshuka/
 10 egg, 1 red-onion, 2 garlic, 2 capsicum, 2 tomato, 2 canned-tomato, 1.5tbsp tomato-paste, 250ml veg-stock, 2tsp paprika, 2tsp cumin, 0.5tsp black-pepper, 3tbsp olive-oil >> 0.5 parsley, 1 bread
 - Cook sliced onion and garlic in oil in a very wide pan on medium-high 2 min. Add sliced capsicum, 1 min.
@@ -319,6 +353,7 @@ window.RAW_RECIPES.push(String.raw`
 - Scatter with parsley and serve with bread.
 
 # Spiced Chickpea Salad | me | salad | 35 | fhkv | veg
+= Warm fried chickpeas with allspice and cardamom over herby cucumber and tomato in lemon dressing.
 @ https://www.recipetineats.com/middle-eastern-spiced-chickpea-salad/
 3 chickpeas, 2tsp cumin, 3tsp allspice, 8 cardamom, 150ml olive-oil, 4 cucumber, 4 tomato, 1 red-onion, 1 coriander, 1 parsley, 2tbsp red-wine-vinegar, 1.5 lemon, 2tsp sugar, 1 garlic >> 5 pita, 250g yoghurt
 - Shake 100ml of the oil with vinegar, zest and juice of the lemons, sugar and smashed garlic. Rest 20 min.
@@ -328,6 +363,7 @@ window.RAW_RECIPES.push(String.raw`
 - Top with chickpeas and remaining dressing. Serve with pita and yoghurt.
 
 # Spiced Lentil Soup | me | soup | 65 | zhkvow | veg
+= Thick, earthy red lentils with cumin, paprika and tomato, partly blended and brightened with lemon.
 @ https://www.recipetineats.com/lentil-soup/
 % low 8 | high 4 | No frying needed; chop the veg small. Use 1.2L stock. Add lemon after blending.
 400g red-lentils, 1 onion, 2 garlic, 1 carrot, 2 celery, 1 canned-tomato, 1500ml veg-stock, 0.5tsp cumin, 0.5tsp coriander-ground, 1.5tsp paprika, 2 bay, 1 lemon, 2tbsp olive-oil >> 0.25 parsley, 1 bread

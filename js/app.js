@@ -21,7 +21,10 @@
   const attrs = d => Object.entries(d || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
   const iconBtn = (name, icon, label, data, cls) => `<button class="round ${cls || ''}" data-do="${name}" ${attrs(data)} aria-label="${esc(label)}">${ui(icon)}</button>`;
   const stepper = (name, value, label, data, min, max) => `<div class="step" role="group" aria-label="${esc(label)}"><button data-do="${name}" data-by="-1" ${attrs(data)} data-k="${name}-${Object.values(data || {}).join('-')}-less" aria-label="Fewer: ${esc(label)}" ${value <= min ? 'disabled' : ''}>${ui('minus')}</button><output>${value}</output><button data-do="${name}" data-by="1" ${attrs(data)} data-k="${name}-${Object.values(data || {}).join('-')}-more" aria-label="More: ${esc(label)}" ${value >= max ? 'disabled' : ''}>${ui('plus')}</button></div>`;
-  const plate = (r, icon, sm) => `<span class="plate ${r ? r.cuisine : 'none'} ${sm ? 'sm' : ''}">${dish(icon || (r ? r.type : 'bowl'))}</span>`;
+  // The photo sits over the drawn icon, so a missing one simply leaves the icon. Photos already seen are drawn at once, so nothing blinks.
+  const shown = new Set();
+  const pic = (r, big) => { if (!r || !r.photo) return ''; const u = esc(r.photo.src), now = big || shown.has(r.photo.src); return `<img class="snap" src="${u}" alt="" width="600" height="450" ${now ? 'decoding="sync"' : 'loading="lazy" decoding="async"'}>`; };
+  const plate = (r, icon, sm) => `<span class="plate ${r ? r.cuisine : 'none'} ${sm ? 'sm' : ''}">${dish(icon || (r ? r.type : 'bowl'))}${icon ? '' : pic(r)}</span>`;
   const head = (title, sub, right) => `<div class="top"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right || ''}</div>`;
   const empty = (icon, title, text, button) => `<div class="empty">${dish(icon)}<h2>${title}</h2><p>${text}</p>${button || ''}</div>`;
   const starsRow = (value, data) => `<div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button data-do="rate" data-n="${n}" ${attrs(data)} class="${n <= value ? 'on' : ''}" aria-pressed="${n === value}" aria-label="${many(n, 'star')}" data-k="star${n}">${ui('star')}</button>`).join('')}</div>`;
@@ -34,8 +37,10 @@
     else if (D.has(r, 'x')) f.push(`<span class="flag warn">${ui('clock')}Takes planning</span>`);
     return f.join('');
   }
+  const calText = r => r.kcal + '\u00a0cal';
   function metaLine(r) {
     const m = meta(r.id), bits = [D.CUISINES[r.cuisine], r.slowOnly ? D.time(r.mins) + ' hands-on' : D.timeText(r)];   // the flag below adds the slow cooker hours
+    if (r.kcal) bits.push(calText(r));
     if (D.has(r, 'z')) bits.push('freezes well');
     if (m.rating) bits.push(m.rating + ' of 5 stars');
     return bits.join(' · ');
@@ -43,7 +48,7 @@
   function mealCard(r, o) {
     o = o || {};
     const on = o.on, side = o.side !== undefined ? o.side : `<button class="add" data-do="pick" data-id="${r.id}" data-k="pick-${r.id}" aria-pressed="${!!on}" aria-label="${on ? 'Take out' : 'Pick'} ${esc(r.name)}">${ui(on ? 'check' : 'plus')}</button>`;
-    return `<li class="meal ${on ? 'on' : ''}"><a class="open" href="#/recipe/${r.id}">${plate(r)}<span class="txt"><h3>${esc(r.name)}</h3><p class="meta">${metaLine(r)}</p>${flags(r)}${o.why ? `<p class="why">${esc(o.why)}</p>` : ''}</span></a><span class="side">${side}</span></li>`;
+    return `<li class="meal ${on ? 'on' : ''} ${o.why || r.desc ? 'said' : ''}"><a class="open" href="#/recipe/${r.id}">${plate(r)}<span class="txt"><h3>${esc(r.name)}</h3><p class="meta">${metaLine(r)}</p>${flags(r)}${o.why ? `<p class="why">${esc(o.why)}</p>` : r.desc ? `<p class="desc">${esc(r.desc)}</p>` : ''}</span></a><span class="side">${side}</span></li>`;
   }
   const loveBtn = r => `<button class="round ${meta(r.id).love ? 'loved' : ''}" data-do="love" data-id="${r.id}" data-k="love-${r.id}" aria-pressed="${!!meta(r.id).love}" aria-label="Love ${esc(r.name)}">${ui('heart')}</button>`;
 
@@ -64,16 +69,16 @@
       <div class="chips" id="row2" role="group" aria-label="Main ingredient and cuisine">${Object.entries(D.PROTEINS).filter(([k]) => pro.has(k)).map(([k, t]) => chip('pro', k, t, f.pro.includes(k))).join('')}${Object.entries(D.CUISINES).filter(([k]) => cui.has(k)).map(([k, t]) => chip('cui', k, t, f.cui.includes(k), k, '<i></i>')).join('')}</div>
       <div id="results">${results()}</div>`;
   }
+  const inWords = (hay, q) => D.fold(q).split(' ').filter(Boolean).every(w => hay.includes(' ' + (w.length > 3 ? w.replace(/s$/, '') : w)));
   function matches(f) {
-    const words = D.fold(f.q).split(' ').filter(Boolean).map(w => w.length > 3 ? w.replace(/s$/, '') : w), counts = P.counts(S());
+    const counts = P.counts(S());
     return D.recipes.filter(r => {
       if (f.view === 'love' && !meta(r.id).love && !(meta(r.id).rating >= 4)) return false;
       if (f.view === 'new' && counts[r.id]) return false;
       if (f.tags.some(t => !D.has(r, t))) return false;
       if (f.pro.length && !f.pro.includes(r.protein)) return false;
       if (f.cui.length && !f.cui.includes(r.cuisine)) return false;
-      const hay = ' ' + r.search;
-      return words.every(w => hay.includes(' ' + w));
+      return inWords(' ' + r.search + ' ' + r.descKey, f.q);
     });
   }
   function results() {
@@ -98,7 +103,7 @@
         if (title) title += '<div class="sec"><h2>All meals</h2></div>';
       }
     }
-    if (f.q) { const w = D.fold(f.q); const inName = x => x[0].nameKey.includes(w); rows = rows.filter(inName).concat(rows.filter(x => !inName(x))); }
+    if (f.q) { const w = D.fold(f.q), rank = x => x[0].nameKey.includes(w) ? 0 : inWords(' ' + x[0].search, f.q) ? 1 : 2; rows = [0, 1, 2].flatMap(n => rows.filter(x => rank(x) === n)); }   // name first, then ingredients, then descriptions
     if (!rows.length) return none(f);
     if (filtered || f.view !== 'all') note = `<div class="count" role="status"><span>${many(rows.length, 'meal')}</span>${filtered ? '<button class="link" data-do="clearall">Clear filters</button>' : ''}</div>`;
     const shown = rows.slice(0, f.limit);
@@ -118,7 +123,7 @@
   const wizHead = (n, back) => `<div class="wiz"><a class="round" href="${back}" aria-label="Back">${ui('back')}</a><span>Step ${n} of 5</span><button class="round" data-do="quitplan" aria-label="Close planning">${ui('x')}</button></div><div class="steps" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= n ? 'on' : ''}"></span>`).join('')}</div>`;
   const starters = d => Math.min(3, d.nights);
   function tray(d, total, text) {
-    let h = d.meals.map(m => { const r = R(m.rid); return r ? `<button class="${r.cuisine}" data-do="pick" data-id="${r.id}" aria-label="Take out ${esc(r.name)}">${dish(r.type)}</button>` : ''; }).join('');
+    let h = d.meals.map(m => { const r = R(m.rid); return r ? `<button class="${r.cuisine}" data-do="pick" data-id="${r.id}" aria-label="Take out ${esc(r.name)}">${dish(r.type)}${pic(r)}</button>` : ''; }).join('');
     for (let i = d.meals.length; i < total; i++) h += '<span class="slot"></span>';
     return `<div class="tray">${h}<p>${text}</p></div>`;
   }
@@ -208,7 +213,7 @@
       const { m, r } = e;
       if (!r) return `<li class="meal"><span class="open"><span class="plate none">${dish('bowl')}</span><span class="txt"><h3>${e.name}</h3></span></span><span class="side">${iconBtn('mealmenu', 'dots', 'Options', { uid })}</span></li>`;
       const slow = isSlow(m, r);
-      return `<li class="meal ${m.cooked ? 'done' : ''}"><a class="open" href="#/recipe/${r.id}">${plate(r)}<span class="txt"><h3>${esc(nm(r.name))}</h3><p class="meta">${m.cooked ? 'Cooked' : (r.slowOnly ? D.time(r.mins) + ' hands-on · ' : slow ? '' : D.time(r.mins) + ' · ') + many(m.portions, 'portion').replace(' ', '\u00a0') + (m.freeze ? ' + ' + m.freeze + '\u00a0to\u00a0freeze' : '')}</p>${m.cooked ? '' : (r.ahead ? `<span class="flag warn">${ui('moon')}${D.aheadText(r)}</span>` : '') + (slow ? `<span class="flag">${ui('slow')}${D.slowText(r, s.settings.dinner)}</span>` : '')}</span></a><span class="side"><button class="add todo" data-do="cooked" data-uid="${uid}" data-id="${r.id}" data-k="c-${uid}" aria-pressed="${!!m.cooked}" aria-label="Cooked: ${esc(r.name)}">${ui('check')}</button>${iconBtn('mealmenu', 'dots', 'Options for ' + r.name, { uid })}</span></li>`;
+      return `<li class="meal ours ${m.cooked ? 'done' : ''}"><a class="open" href="#/recipe/${r.id}">${plate(r)}<span class="txt"><h3>${esc(nm(r.name))}</h3><p class="meta">${m.cooked ? 'Cooked' : (r.slowOnly ? D.time(r.mins) + ' hands-on · ' : slow ? '' : D.time(r.mins) + ' · ') + many(m.portions, 'portion').replace(' ', '\u00a0') + (m.freeze ? ' + ' + m.freeze + '\u00a0to\u00a0freeze' : '')}${!m.cooked && r.kcal ? ' · ' + calText(r) : ''}</p>${m.cooked ? '' : (r.ahead ? `<span class="flag warn">${ui('moon')}${D.aheadText(r)}</span>` : '') + (slow ? `<span class="flag">${ui('slow')}${D.slowText(r, s.settings.dinner)}</span>` : '')}</span></a><span class="side"><button class="add todo" data-do="cooked" data-uid="${uid}" data-id="${r.id}" data-k="c-${uid}" aria-pressed="${!!m.cooked}" aria-label="Cooked: ${esc(r.name)}">${ui('check')}</button>${iconBtn('mealmenu', 'dots', 'Options for ' + r.name, { uid })}</span></li>`;
     };
     let body; const all = P.entries(p);
     if (p.days) {
@@ -266,6 +271,7 @@
     const r = R(id), s = S();
     if (!r) return { title: 'Not found', nav: 'meals', html: empty('bowl', 'That meal isn’t here', 'It may have been removed or renamed.', go('#/meals', 'Browse meals', 'go')) };
     const m = planned(id), v = viewing[id] || (viewing[id] = { portions: m ? m.portions : s.settings.portions, freeze: m ? m.freeze : 0, slow: r.slowOnly });
+    const ph = r.photo, credit = !ph || !ph.who ? '' : `<p class="credit">Photo: <a href="${esc(ph.link)}" target="_blank" rel="noopener noreferrer">${esc(ph.who)}</a>, ${licence(ph)}, cropped</p>`;
     const cur = m || v, slow = isSlow(cur, r), k = (v.portions + v.freeze) / r.serves, kf = v.portions / r.serves, mt = meta(id), hist = P.cooked(id, s).sort((a, b) => a.date < b.date ? 1 : -1);
     const ing = (it, sc) => `<li><b>${esc(D.amountText(it, sc))}</b><span>${esc(D.ingredient(it.id).name)}${it.note ? ` <span class="soft">${esc(it.note)}</span>` : ''}</span></li>`;
     const labels = r.tags.split('').filter(t => D.TAGS[t]).map(t => `<span>${D.TAGS[t]}</span>`).join('');
@@ -278,14 +284,14 @@
     else if (m) foot = act('cooked', 'We cooked this', 'go', { uid: m.uid, id });
     return {
       title: r.name, foot: foot && `<div class="row">${foot}</div>`, wide: true,
-      html: `<header class="hero ${r.cuisine}"><div class="bar"><button class="round" data-do="back" aria-label="Back">${ui('back')}</button><button class="round ${mt.love ? 'on' : ''}" data-do="love" data-id="${id}" data-k="love" aria-pressed="${!!mt.love}" aria-label="Love this meal">${ui('heart', mt.love ? 'fill' : '')}</button></div><div class="in">${dish(r.type)}<div><h1>${esc(r.name)}</h1><p>${D.CUISINES[r.cuisine]} · ${D.timeText(r, slow)}</p></div></div></header>
-        <div class="labels">${labels}</div>
+      html: `<header class="hero ${r.cuisine} ${ph ? 'photo' : ''}">${ph ? pic(r, 1).replace('alt=""', `alt="${esc(r.name)}"`) : ''}<div class="bar"><button class="round" data-do="back" aria-label="Back">${ui('back')}</button><button class="round ${mt.love ? 'on' : ''}" data-do="love" data-id="${id}" data-k="love" aria-pressed="${!!mt.love}" aria-label="Love this meal">${ui('heart', mt.love ? 'fill' : '')}</button></div><div class="in">${dish(r.type)}<div><h1>${esc(r.name)}</h1><p>${D.CUISINES[r.cuisine]} · ${D.timeText(r, slow)}</p></div></div></header>
+        ${r.desc ? `<p class="lead">${esc(r.desc)}</p>` : ''}<div class="labels">${labels}</div>
         ${r.ahead ? `<div class="note warn">${ui('moon')}<div><b>${D.aheadText(r)}</b>${esc(r.ahead.text)}</div></div>` : ''}
         ${slowBox ? `<div class="gap-s">${slowBox}</div>` : ''}
-        <div class="cols"><section class="gap"><div class="rowline" style="padding-top:0"><div><h2>Ingredients</h2><small>${v.freeze ? 'Portions, plus ' + v.freeze + ' to freeze' : 'Portions'}</small></div>${stepper('viewportion', v.portions, 'portions', { id }, 1, 20)}</div><ul class="ings">${r.main.map(x => ing(x, k)).join('')}</ul>${r.fresh.length ? `<h3 class="gap-s">Fresh when serving</h3><ul class="ings">${r.fresh.map(x => ing(x, kf)).join('')}</ul>` : ''}</section>
-        <section class="gap"><h2>Method</h2>${slow && !r.slowOnly ? '<p class="soft small">The usual method. Use the slow cooker changes above.</p>' : ''}<ol class="method">${r.steps.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+        <div class="cols"><section class="gap"><div class="rowline" style="padding-top:0"><div><h2>Ingredients</h2><small>${v.freeze ? 'Portions, plus ' + v.freeze + ' to freeze' : 'Portions'}</small>${r.kcal ? `<small class="cal">About ${calText(r)} a serve</small>` : ''}</div>${stepper('viewportion', v.portions, 'portions', { id }, 1, 20)}</div><ul class="ings">${r.main.map(x => ing(x, k)).join('')}</ul>${r.fresh.length ? `<h3 class="gap-s">Fresh when serving</h3><ul class="ings">${r.fresh.map(x => ing(x, kf)).join('')}</ul>` : ''}</section>
+        <section class="gap">${r.steps.length ? '<h2>Method</h2>' : ''}${slow && !r.slowOnly ? '<p class="soft small">The usual method. Use the slow cooker changes above.</p>' : ''}<ol class="method">${r.steps.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
         ${r.freeze ? `<div class="note">${dish('frozen').replace('class="dish"', 'class="ic"')}<div><b>Freezing</b>${esc(r.freeze)}</div></div>` : ''}
-        ${r.source ? `<p class="gap-s"><a class="link" href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">Full recipe at ${esc(r.source.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a></p>` : ''}</section></div>
+        ${r.source ? `<p class="gap-s"><a class="link" href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">Full recipe at ${esc(r.source.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a></p>` : ''}${credit}</section></div>
         <section class="gap"><h2>What did we think?</h2>${starsRow(mt.rating || 0, { id })}<p class="soft">${hist.length ? 'Cooked ' + many(hist.length, 'time') + ', last ' + P.ago(hist[0].date) + '.' : 'Not cooked yet.'}</p><label class="f"><span>Our notes</span><textarea data-note="${id}" style="min-height:84px" placeholder="Less chilli next time">${esc(mt.notes)}</textarea></label>
         <div class="wrap gap-s">${m && !foot.includes('We cooked') || !m ? act('cooked', 'We cooked this', 'line', { id }) : ''}${s.plan && !s.plan.meals.some(x => x.rid === id) && !foot ? act('addweek', 'Add to this week', 'line', { id }) : ''}${r.own ? go('#/edit/' + id, 'Edit', 'line') + act('delown', 'Delete', 'line danger', { id }) : go('#/edit/from-' + id, 'Make our version', 'line')}</div></section>
         <section class="gap"><h2>Similar meals</h2><ul class="meals gap-s">${sims.map(x => mealCard(x, { side: loveBtn(x) })).join('')}</ul></section>`
@@ -295,16 +301,28 @@
   /* ---------- Freezer ---------- */
   screens.freezer = () => {
     const s = S(), l = s.stash.slice().sort((a, b) => a.date < b.date ? -1 : 1), total = l.reduce((a, x) => a + x.portions, 0);
-    const row = x => { const a = P.stashAge(x), r = R(x.rid); return `<section class="block"><div class="head"><span class="plate sm ${r ? r.cuisine : 'jp'}">${dish(r ? r.type : 'frozen')}</span><div><h3>${r ? `<a href="#/recipe/${r.id}" style="color:inherit;text-decoration:none">${esc(x.name)}</a>` : esc(x.name)}</h3><p class="meta">Frozen ${P.dateText(x.date)}, ${P.ago(x.date)}</p>${a === 'ok' ? '' : `<span class="flag warn">${ui('clock')}${a === 'soon' ? 'Eat this one soon' : 'Past 3 months, use it up'}</span>`}</div></div><div class="rowline"><span>Portions</span>${stepper('stash', x.portions, 'portions of ' + x.name, { id: x.id }, 0, 40)}</div></section>`; };
+    const row = x => { const a = P.stashAge(x), r = R(x.rid); return `<section class="block"><div class="head">${r ? plate(r, '', 1) : `<span class="plate sm jp">${dish('frozen')}</span>`}<div><h3>${r ? `<a href="#/recipe/${r.id}" style="color:inherit;text-decoration:none">${esc(x.name)}</a>` : esc(x.name)}</h3><p class="meta">Frozen ${P.dateText(x.date)}, ${P.ago(x.date)}</p>${a === 'ok' ? '' : `<span class="flag warn">${ui('clock')}${a === 'soon' ? 'Eat this one soon' : 'Past 3 months, use it up'}</span>`}</div></div><div class="rowline"><span>Portions</span>${stepper('stash', x.portions, 'portions of ' + x.name, { id: x.id }, 0, 40)}</div></section>`; };
     return { title: 'Freezer', nav: 'freezer', html: head('Freezer', total ? many(total, 'portion') + ' put away' : '', total ? act('addcold', ui('plus') + 'Add', '') : '') + (l.length ? l.map(row).join('') : empty('frozen', 'Nothing in the freezer', 'When you cook extra, it shows up here with the date. Already have some meals in there? Add them.', act('addcold', 'Add a frozen meal', 'go'))) };
   };
 
   /* ---------- More ---------- */
-  screens.more = sub => sub === 'history' ? history_() : sub === 'settings' ? settings() : (() => {
+  screens.more = sub => sub === 'history' ? history_() : sub === 'settings' ? settings() : sub === 'photos' ? credits() : (() => {
     const s = S(), link = (h, t, d) => `<a href="${h}"><span style="flex:1">${t}<small>${d}</small></span>${ui('next')}</a>`;
     return { title: 'More', nav: 'more', html: head('More') + `<div class="opts">${link('#/more/history', 'What we’ve cooked', s.history.length ? many(s.history.length, 'meal') + ' so far' : 'Nothing yet')}${link('#/edit/new', 'Add our own recipe', s.own.length ? many(s.own.length, 'recipe') + ' of yours so far' : 'Type it in however you like')}${link('#/more/settings', 'Settings', 'Portions, dinner time, staples')}</div>
-      <section class="gap"><h2>Backup</h2><p class="soft gap-s">Everything is kept on this phone only. Save a copy now and then, or to move to another phone.</p><div class="wrap gap-s">${act('backup', 'Save a backup', '')}<label class="btn line" style="cursor:pointer">Restore a backup<input type="file" accept=".json,application/json" data-restore class="sr"></label></div>${s.changed ? `<p class="hint">Last change ${P.ago(s.changed.slice(0, 10) && P.dayKey(s.changed))}.</p>` : ''}</section>` };
+      ${photoBox()}<section class="gap"><h2>Backup</h2><p class="soft gap-s">Everything is kept on this phone only. Save a copy now and then, or to move to another phone.</p><div class="wrap gap-s">${act('backup', 'Save a backup', '')}<label class="btn line" style="cursor:pointer">Restore a backup<input type="file" accept=".json,application/json" data-restore class="sr"></label></div>${s.changed ? `<p class="hint">Last change ${P.ago(s.changed.slice(0, 10) && P.dayKey(s.changed))}.</p>` : ''}</section>${D.recipes.some(r => r.kcal) ? '<section class="gap"><h2>Calories</h2><p class="soft gap-s">Worked out from the ingredients, so a guide only. Brands, trimming and serving size all change them.</p></section>' : ''}` };
   })();
+  const licence = p => { const l = D.licenceLink(p.licence); return l ? `<a href="${l}" target="_blank" rel="noopener noreferrer">${esc(p.licence)}</a>` : esc(p.licence); };
+  const mb = n => n < 1e6 ? 'under 1 MB' : 'about ' + Math.round(n / 1e6) + ' MB';
+  let saving = '';          // what the save button says while it works
+  function photoBox() {
+    const all = Photos.all(); if (!all.length) return '';
+    if (!saving) Photos.have().then(n => { const e = $('#phnote'), b = $('#phsave'); if (!e || saving) return; e.textContent = n >= all.length ? 'All ' + all.length + ' are saved on this phone.' : n + ' of ' + all.length + ' saved so far.'; b.hidden = n >= all.length; });
+    return `<section class="gap"><h2>Photos</h2><p class="soft gap-s">Photos are saved as you see them, and always for this week’s meals. <span id="phnote" role="status"></span></p><div class="wrap gap-s"><button class="btn" id="phsave" data-do="savephotos" ${saving ? 'disabled' : ''}>${saving || 'Save all photos for offline, ' + mb(Photos.bytes())}</button>${go('#/more/photos', 'Photo credits', 'line')}</div></section>`;
+  }
+  function credits() {
+    const l = D.recipes.filter(r => r.photo && r.photo.who).sort((a, b) => a.name < b.name ? -1 : 1);
+    return { title: 'Photo credits', nav: 'more', html: subHead('Photo credits') + `<p class="soft">Thank you to everyone who shares their photos. We cropped and resized them, and brightened a few.</p><ul class="credits gap-s">${l.map(r => `<li><a href="#/recipe/${r.id}">${esc(r.name)}</a><span><a href="${esc(r.photo.link)}" target="_blank" rel="noopener noreferrer">${esc(r.photo.who)}</a>, ${licence(r.photo)}</span></li>`).join('')}</ul>` };
+  }
   const subHead = t => `<div class="wiz"><a class="round" href="#/more" aria-label="Back">${ui('back')}</a></div>` + head(t);
   function history_() {
     const h = S().history.slice().sort((a, b) => a.date < b.date ? 1 : -1); let mo = '';
@@ -325,17 +343,20 @@
   const typed = (list) => list.map(it => { const i = D.ingredient(it.id); return it.raw ? (it.raw === true ? '' : it.raw + ' ') + i.name : it.amount + (it.unit ? ' ' + it.unit : '') + ' ' + i.name.replace(/\s*\(.*\)/, '') + (it.note ? ' (' + it.note + ')' : ''); }).join('\n');
   screens.edit = id => {
     const base = /^from-/.test(id) ? R(id.slice(5)) : R(id), mine = base && base.own;
-    const f = mine ? base.form : base ? { name: 'Our ' + base.name, cuisine: base.cuisine, type: base.type, protein: base.protein, mins: base.mins, serves: base.serves, tags: base.tags, main: typed(base.main), fresh: typed(base.fresh), steps: base.steps.join('\n'), freeze: base.freeze, source: base.source, ahead: base.ahead ? +(base.ahead.mins / 60).toFixed(1) : '', low: base.slow ? base.slow.low || '' : '', high: base.slow ? base.slow.high || '' : '', slowNote: base.slow ? base.slow.text : '', slowOnly: base.slowOnly } : { cuisine: 'au', type: 'bowl', protein: 'chicken', serves: S().settings.portions, tags: '' };
+    const f = mine ? base.form : base ? { name: 'Our ' + base.name, from: base.id, desc: base.desc, cuisine: base.cuisine, type: base.type, protein: base.protein, mins: base.mins, serves: base.serves, tags: base.tags, main: typed(base.main), fresh: typed(base.fresh), steps: base.steps.join('\n'), freeze: base.freeze, source: base.source, ahead: base.ahead ? +(base.ahead.mins / 60).toFixed(1) : '', low: base.slow ? base.slow.low || '' : '', high: base.slow ? base.slow.high || '' : '', slowNote: base.slow ? base.slow.text : '', slowOnly: base.slowOnly } : { cuisine: 'au', type: 'bowl', protein: 'chicken', serves: S().settings.portions, tags: '' };
     const opt = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('');
     const val = k => esc(f[k] == null ? '' : f[k]);
     return { title: mine ? 'Edit recipe' : 'Our own recipe', foot: `<div class="row"><button class="btn go" form="own">Save recipe</button></div>`,
       html: `<div class="wiz"><button class="round" data-do="back" aria-label="Back">${ui('back')}</button></div>` + head(mine ? 'Edit recipe' : 'Our own recipe') + `<form id="own" data-form="own" data-id="${mine ? base.id : ''}" novalidate>
       <label class="f"><span>Name</span><input name="name" value="${val('name')}" autocomplete="off"></label>
+      <div class="f"><span class="lab">Photo</span><input type="hidden" name="photo" value="${val('photo')}"><div class="addphoto" id="ownpic">${ownPic(f.photo)}</div></div>
+      <label class="f"><span>In a sentence</span><input name="desc" value="${val('desc')}" maxlength="160" autocomplete="off" placeholder="What it is and why we like it"></label>
       <label class="f"><span>Ingredients, one per line</span><textarea name="main" data-read="1" rows="7" placeholder="500g chicken thigh&#10;2 tbsp soy sauce&#10;half a bunch of coriander">${val('main')}</textarea><small>Type them however you like.</small></label>
       <label class="f"><span>Fresh when serving</span><textarea name="fresh" data-read="1" style="min-height:76px" placeholder="400g rice">${val('fresh')}</textarea><small>Rice, pasta, salad: things you don’t freeze.</small></label>
       <div id="read">${readout(f.main, f.fresh)}</div>
       <label class="f"><span>Method, one step per line</span><textarea name="steps" rows="6">${val('steps')}</textarea></label>
       <div class="two"><label class="f"><span>Makes (portions)</span><input name="serves" type="number" inputmode="numeric" min="1" max="30" value="${val('serves')}"></label><label class="f"><span>Minutes</span><input name="mins" type="number" inputmode="numeric" min="1" value="${val('mins')}" placeholder="30"></label></div>
+      <input type="hidden" name="from" value="${val('from')}"><label class="f"><span>Calories a serve</span><input name="kcal" type="number" inputmode="numeric" min="1" max="5000" value="${val('kcal')}"><small>Leave it empty and we’ll estimate it if we know every ingredient.</small></label>
       <div class="two"><label class="f"><span>Cuisine</span><select name="cuisine">${opt(D.CUISINES, f.cuisine)}</select></label><label class="f"><span>Kind of dish</span><select name="type">${opt(D.TYPES, f.type)}</select></label></div>
       <label class="f"><span>Main ingredient</span><select name="protein">${opt(D.PROTEINS, f.protein)}</select></label>
       <fieldset class="f" style="border:0;padding:0"><legend class="lab">It is</legend><div class="wrap">${ROW1.filter(x => x[0] !== 'w').map(([t]) => `<button type="button" class="chip" data-do="formtag" data-val="${t}" aria-pressed="${String(f.tags || '').includes(t)}">${D.TAGS[t]}</button>`).join('')}</div></fieldset>
@@ -343,6 +364,8 @@
       <details class="gap-s" ${f.low || f.high ? 'open' : ''}><summary><h2>Slow cooker</h2>${ui('next')}</summary><div class="two"><label class="f"><span>Hours on low</span><input name="low" type="number" inputmode="decimal" step="any" min="0" value="${val('low')}"></label><label class="f"><span>Hours on high</span><input name="high" type="number" inputmode="decimal" step="any" min="0" value="${val('high')}"></label></div><label class="f"><span>What to do differently</span><input name="slowNote" value="${val('slowNote')}"></label><label class="checkline"><input type="checkbox" name="slowOnly" ${f.slowOnly ? 'checked' : ''}>Only made in the slow cooker</label></details>
       <label class="f"><span>Freezing note</span><input name="freeze" value="${val('freeze')}"></label><label class="f"><span>Link</span><input name="source" type="url" inputmode="url" value="${val('source')}" placeholder="https://"></label></form>` };
   };
+  const ownPic = src => `${src ? `<img src="${esc(src)}" alt="Your photo" width="600" height="450">` : ''}<div class="wrap"><label class="btn line" style="cursor:pointer">${src ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" data-ownphoto class="sr"></label>${src ? act('dropphoto', 'Remove', 'line') : ''}</div>`;
+  function setOwnPic(src) { const f = $('#own'); if (!f) return; f.elements.photo.value = src; $('#ownpic').innerHTML = ownPic(src); }
   function readout(a, b) {
     const l = [].concat(...[a, b].map(t => String(t || '').split('\n').map(D.readLine).filter(Boolean))); if (!l.length) return '';
     return `<div class="block gap-s"><p class="lab" style="padding-top:10px">How we read that</p><ul class="read">${l.map(x => x.known ? `<li><span>${esc(D.ingredient(x.id).name)}</span><b>${esc(D.amountText(x, 1))}</b></li>` : `<li><span>${esc(x.text)}</span><span class="soft">kept as written</span></li>`).join('')}</ul></div>`;
@@ -493,6 +516,15 @@
     formtag(d, el) { el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true'); },
     delown(d) { sheet('Delete this recipe?', `<p>${esc(R(d.id).name)} will be gone from your meals.</p><div class="dactions">${act('close', 'Keep it', '')}${act('delnow', 'Delete', 'danger', { id: d.id })}</div>`); },
     delnow(d) { close(); up_quiet(s => { s.own = s.own.filter(f => f.id !== d.id); }); D.load(S().own); location.hash = '#/meals'; toast('Deleted'); },
+    dropphoto() { setOwnPic(''); },
+    async savephotos() {
+      if (navigator.onLine === false) return toast('You’re offline. Try again when you’re connected.');
+      const say = t => { saving = t; const b = $('#phsave'); if (b) { b.disabled = !!t; if (t) b.textContent = t; } };
+      say('Saving photos'); Store.persist();
+      const r = await Photos.save(Photos.all(), (n, all) => say(`Saved ${n} of ${all}`)); say('');
+      toast(!r.failed ? 'All photos are saved' : r.stop === 'full' ? 'This phone ran out of space. The rest will show when you’re online.' : `${many(r.failed, 'photo')} didn’t save. Try again later.`);
+      if (/^#\/more$/.test(shownHash)) render();
+    },
     updatenow() { if (waiting) waiting.postMessage('update'); }
   };
   const FORMS = {
@@ -501,12 +533,15 @@
     coldname(f) { const t = f.t.value.trim(); if (!t) return f.t.focus(); const r = D.byId[D.slug(t)]; up(s => setIn(daysOf(s), f.dataset.uid, x => { x.stashId = null; x.rid = r ? r.id : null; x.name = r ? r.name : t; x.portions = eaters(); delete x.eaten; })); close(); },
     stash(f) { const t = f.t.value.trim(); if (!t) return f.t.focus(); const r = D.byId[D.slug(t)]; up(s => { s.stash.push({ id: Store.id(), rid: r ? r.id : null, name: r ? r.name : t, portions: Math.max(1, Math.round(+f.n.value) || 1), date: /^\d{4}-\d\d-\d\d$/.test(f.d.value) ? f.d.value : P.dayKey() }); }); close(); },
     own(f) {
-      const o = {}; for (const k of ['name', 'main', 'fresh', 'steps', 'serves', 'mins', 'cuisine', 'type', 'protein', 'ahead', 'low', 'high', 'slowNote', 'freeze', 'source']) o[k] = f.elements[k].value;
+      const o = {}; for (const k of ['name', 'from', 'kcal', 'desc', 'photo', 'main', 'fresh', 'steps', 'serves', 'mins', 'cuisine', 'type', 'protein', 'ahead', 'low', 'high', 'slowNote', 'freeze', 'source']) o[k] = f.elements[k].value;
       o.slowOnly = f.elements.slowOnly.checked; o.tags = [...f.querySelectorAll('[data-do=formtag][aria-pressed=true]')].map(b => b.dataset.val).join('');
       if (!o.name.trim()) { f.elements.name.focus(); return toast('Give it a name first'); }
       if (!o.main.trim() && !o.fresh.trim()) { f.elements.main.focus(); return toast('Add at least one ingredient'); }
       o.id = f.dataset.id || 'own-' + (D.slug(o.name) || 'recipe') + '-' + Store.id().slice(-4);
-      up_quiet(s => { s.own = s.own.filter(x => x.id !== o.id).concat(o); }); D.load(S().own); delete viewing[o.id]; location.replace('#/recipe/' + o.id); toast('Saved');
+      const old = S().own.find(x => x.id === o.id), put = s => { s.own = s.own.filter(x => x.id !== o.id).concat(o); }; let said = 'Saved';
+      quiet = true;
+      if (o.photo && o.photo !== (old || {}).photo && !Store.tryUpdate(put)) { o.photo = (old || {}).photo || ''; said = 'Saved, but this phone has no room for the photo'; }
+      up_quiet(put); D.load(S().own); delete viewing[o.id]; location.replace('#/recipe/' + o.id); if (!Store.failed) toast(said);
     }
   };
 
@@ -522,12 +557,20 @@
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset.set) { if (t.value) up(s => { s.settings[t.dataset.set] = t.dataset.set === 'dinner' ? t.value : +t.value; }); }
+    if ('ownphoto' in t.dataset && t.files[0]) Photos.shrink(t.files[0]).then(setOwnPic, err => toast(err.message));
     if ('restore' in t.dataset && t.files[0]) t.files[0].text().then(text => {
-      try { const doc = Store.readBackup(text); sheet('Restore this backup?', `<p>It has ${many(doc.history.length, 'cooked meal')} and was last changed ${doc.changed ? P.ago(P.dayKey(doc.changed)) : 'some time ago'}. It replaces everything on this phone.</p><div class="dactions">${act('close', 'Cancel', '')}${act('dorestore', 'Restore', 'go')}</div>`, () => { Store.restore(doc); D.load(S().own); render(); toast('Restored'); }); }
+      try { const doc = Store.readBackup(text); sheet('Restore this backup?', `<p>It has ${many(doc.history.length, 'cooked meal')} and was last changed ${doc.changed ? P.ago(P.dayKey(doc.changed)) : 'some time ago'}. It replaces everything on this phone.</p><div class="dactions">${act('close', 'Cancel', '')}${act('dorestore', 'Restore', 'go')}</div>`, () => {
+        let said = 'Restored';
+        if (doc.own.some(o => o.photo) && !Store.tryUpdate(cur => { for (const k in cur) delete cur[k]; Object.assign(cur, clone(doc)); })) { doc.own.forEach(o => { o.photo = ''; }); said = 'Restored, but this phone has no room for your own photos'; }
+        Store.restore(doc); D.load(S().own); render(); if (!Store.failed) toast(said);
+      }); }
       catch (err) { sheet('That didn’t work', `<p>${esc(err.message)} Nothing was changed.</p>`); }
       t.value = '';
     });
   });
+  // load and error don't bubble, so listen on the way down
+  document.addEventListener('load', e => { const i = e.target; if (i.className === 'snap') { const s = i.getAttribute('src'); if (!shown.has(s)) { shown.add(s); Photos.seen(s); } } }, true);
+  document.addEventListener('error', e => { const i = e.target; if (i.className !== 'snap') return; const h = i.closest('.hero'); if (h) h.classList.remove('photo'); i.remove(); }, true);
   addEventListener('hashchange', () => { close(); render(); });
   addEventListener('popstate', () => { navBack = true; });
   let st; addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { if (shownHash === (location.hash || '#/')) scrolls[shownHash] = scrollY; }, 80); }, { passive: true });
@@ -541,6 +584,7 @@
     Store.subscribe(() => { applyTheme(); if (!quiet) render(); if (Store.failed) toast('This phone is out of space, so changes aren’t being saved.'); });
     if (D.problems.length) console.warn('Skipped or odd recipes:', D.problems);
     render();
+    Photos.week(S()); Store.subscribe(Photos.week); addEventListener('online', () => Photos.week(S())); setTimeout(Photos.tidy, 4000);
     if (S().plan) Store.persist();
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       let asked = false;

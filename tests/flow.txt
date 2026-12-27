@@ -104,7 +104,7 @@ js Store.state.plan.meals.map(m => D.byId[m.rid].name).join(', ')
 click Shop
 shot 13-shop-after-swap
 say Cook the rest, freeze some
-js Store.update(s => { for (const m of s.plan.meals.slice(0, 4)) if (!m.cooked) m.cooked = P.logCooked(s, { rid: m.rid, portions: 5, frozen: m.freeze || (D.has(D.byId[m.rid], 'z') ? 5 : 0), rating: 4, date: '2026-12-16' }).id; }) && Store.state.stash.length
+js Store.update(s => { for (const [i, m] of s.plan.meals.slice(0, 4).entries()) if (!m.cooked) m.cooked = P.logCooked(s, { rid: m.rid, portions: 5, frozen: m.freeze || (i > 1 || D.has(D.byId[m.rid], 'z') ? 5 : 0), rating: 4, date: '2026-12-16' }).id; }) && Store.state.stash.length
 click Freezer
 shot 14-freezer
 date 2026-12-20T10:00:00
@@ -161,7 +161,7 @@ full 25-form
 click Save recipe
 wait 300
 expect document.querySelector('h1').innerText === "Nonna's Pie"
-expect D.recipes.length === 310
+expect D.byId[Object.keys(D.byId).find(k => k.startsWith("own-"))].own
 shot 26-own
 reload
 expect document.querySelector('h1').innerText === "Nonna's Pie"

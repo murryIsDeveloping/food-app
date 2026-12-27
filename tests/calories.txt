@@ -1,0 +1,33 @@
+# Calories on screen. Needs data/nutrition.js.
+size 390 844
+date 2026-12-14T10:00:00
+goto #/meals
+wait 600
+js (() => { const k = D.recipes.filter(r => r.kcal), s = k.slice().sort((a, b) => a.kcal - b.kcal), t = r => r.name + ' ' + r.kcal; return k.length + ' of ' + D.recipes.length + ' have a figure. Lowest: ' + s.slice(0, 6).map(t).join(', ') + '. Highest: ' + s.slice(-10).map(t).join(', ') + '. None: ' + D.recipes.filter(r => !r.kcal).slice(0, 10).map(r => r.name).join(', '); })()
+expect D.recipes.some(r => r.kcal) && D.recipes.every(r => r.kcal === null || (r.kcal > 0 && r.kcal % 10 === 0))
+expect [...document.querySelectorAll('#list .meal')].every(x => { const r = D.byId[x.querySelector('a').hash.split('/')[2]]; return x.querySelector('.meta').textContent.includes('cal') === !!r.kcal; })
+shot c-meals
+js (() => { window.CAL = D.recipes.find(r => r.kcal && r.fresh.length); location.hash = '#/recipe/' + CAL.id; return CAL.name; })()
+wait 300
+expect document.querySelector('.cal').textContent.replace(/\s/g, ' ') === 'About ' + CAL.kcal + ' cal a serve'
+js window.WAS = document.querySelector('.cal').textContent
+click More: portions
+click More: portions
+expect document.querySelector('.stepper output, .step output').textContent === '7' && document.querySelector('.cal').textContent === WAS
+shot c-recipe
+say A missing value shows nothing
+js (() => { window.RAW_NUTRITION = window.RAW_NUTRITION.replace(new RegExp('\\n\\s*' + CAL.main[0].id + ' \\|.*'), ''); D.load(Store.state.own); location.hash = '#/meals'; location.hash = '#/recipe/' + CAL.id; })()
+wait 300
+expect !document.querySelector('.cal') && !/\bcal\b|NaN|null/.test(document.querySelector('.cols').textContent)
+say Our own, typed in
+goto #/edit/new
+js (() => { const f = document.querySelector('#own').elements; f.name.value = 'Yam Thing'; f.main.value = '2 cups purple yam'; f.kcal.value = '455'; })()
+click Save recipe
+wait 300
+expect /About 460 cal a serve/.test(document.querySelector('.cal').textContent.replace(/\s/g, ' '))
+goto #/more
+expect /guide only/.test(document.querySelector('main').textContent)
+shot c-more
+size 320 640
+goto #/meals
+expect document.documentElement.scrollWidth <= 320

@@ -40,6 +40,8 @@ try {
     $t = Send-Cdp 'Page.captureScreenshot' $p
     if ($t -match '"data":"([^"]+)"') { [IO.File]::WriteAllBytes((Join-Path $Out "$name.png"), [Convert]::FromBase64String($Matches[1])) }
   }
+  # a busy computer can take longer to start the app
+  function Wait-App { for ($i = 0; $i -lt 40; $i++) { if ((Eval-Js "document.readyState === 'complete' && (!document.querySelector('main') || !!document.querySelector('main').innerHTML)") -eq $true) { return }; Start-Sleep -Milliseconds 200 } }
   $finder = @'
 (q => { const vis = e => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden'; };
   const root = document.querySelector('dialog[open]') || document; let e;
@@ -60,8 +62,8 @@ try {
         $script:dateId = (Send-Cdp 'Page.addScriptToEvaluateOnNewDocument' @{ source = $src }).identifier }
       'cpu' { Send-Cdp 'Emulation.setCPUThrottlingRate' @{ rate = [int]$arg } | Out-Null }
       'offline' { $off = $arg -eq 'on'; Send-Cdp 'Network.emulateNetworkConditions' @{ offline = $off; latency = 0; downloadThroughput = -1; uploadThroughput = -1 } | Out-Null }
-      'goto' { Send-Cdp 'Page.navigate' @{ url = $(if ($arg -match '^http|^about') { $arg } else { $Url + $arg }) } | Out-Null; Start-Sleep -Milliseconds 900 }
-      'reload' { Send-Cdp 'Page.reload' | Out-Null; Start-Sleep -Milliseconds 900 }
+      'goto' { Send-Cdp 'Page.navigate' @{ url = $(if ($arg -match '^http|^about') { $arg } else { $Url + $arg }) } | Out-Null; Start-Sleep -Milliseconds 900; Wait-App }
+      'reload' { Send-Cdp 'Page.reload' | Out-Null; Start-Sleep -Milliseconds 900; Wait-App }
       'wait' { Start-Sleep -Milliseconds ([int]$arg) }
       'type' { Send-Cdp 'Input.insertText' @{ text = $arg } | Out-Null; Start-Sleep -Milliseconds 150 }
       'key' { foreach ($k in 'keyDown', 'keyUp') { Send-Cdp 'Input.dispatchKeyEvent' @{ type = $k; text = $(if ($arg -eq 'Enter' -and $k -eq 'keyDown') { "`r" } else { '' }); key = $arg; code = $arg; windowsVirtualKeyCode = $(if ($arg -eq 'Tab') { 9 } elseif ($arg -eq 'Escape') { 27 } else { 13 }) } | Out-Null }; Start-Sleep -Milliseconds 100 }

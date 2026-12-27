@@ -1,6 +1,7 @@
 window.RAW_RECIPES.push(String.raw`
 
 # Chicken Katsu Curry | jp | curry | 55 | zyckx | chicken
+= Crunchy crumbed chicken over rice with a thick, mild, slightly sweet brown gravy.
 @ https://japan.recipetineats.com/katsu-curry-japanese-curry-rice-with-chicken-cutlet/
 750g chicken-thigh, 40g flour, 2 egg, 90g panko, 500ml oil (for frying), 3 onion, 300g potato (1.5 cm cubes), 2 carrot, 145g curry-roux >> 400g sushi-rice
 - Fry sliced onion in 1tbsp oil until edges brown. Stir in potato and sliced carrot, 2 min.
@@ -11,6 +12,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze curry up to 1 month, leaving out the potato (it goes spongy). Thin with water when reheating. Fry katsu fresh.
 
 # Tonkatsu with Cabbage | jp | fry | 30 | yckx | pork
+= Thick pork cutlets in crisp golden crumbs, with a tangy, fruity brown sauce and shredded greens.
 @ https://japan.recipetineats.com/tonkatsu-japanese-fried-pork-cutlet/
 900g pork-chops (boneless; 2 cm thick), 60g flour, 2 egg, 120g panko, 500ml oil (for frying) >> 400g sushi-rice, 400g cabbage, 2 tomato, 1 lemon, 150ml tonkatsu-sauce
 - Snip the fat edge of the pork every 3cm, pound lightly and season.
@@ -19,6 +21,7 @@ window.RAW_RECIPES.push(String.raw`
 - Slice into strips. Serve with rice, finely shredded cabbage, tomato, lemon and tonkatsu sauce.
 
 # Teriyaki Chicken | jp | bowl | 25 | fhkq | chicken
+= Juicy thigh fillets in a glossy, sweet-salty soy glaze, served over rice with crunchy raw vegetables.
 @ https://japan.recipetineats.com/teriyaki-chicken/
 900g chicken-thigh, 75ml soy, 75ml sake, 75ml mirin, 5tsp sugar, 2tsp oil >> 400g sushi-rice, 400g cabbage, 1 carrot, 1 capsicum
 - Stir soy, sake, mirin and sugar until dissolved. Flatten the thick parts of the chicken.
@@ -27,6 +30,7 @@ window.RAW_RECIPES.push(String.raw`
 - Rest 3 min, slice. Serve on rice with shredded cabbage, carrot and capsicum, sauce spooned over.
 
 # Gyudon (Beef Rice Bowl) | jp | bowl | 20 | zykoq | beef
+= Thin slices of beef and soft onion simmered in a sweet soy broth, spooned over rice.
 @ https://japan.recipetineats.com/beef-bowl-gyu-don/
 700g beef-sliced, 2 onion, 1.5tsp dashi, 100ml sake, 100ml mirin, 2tbsp sugar, 120ml soy >> 400g sushi-rice, 3 spring-onion, 50g pickled-ginger
 - Boil 700ml water with dashi, sake, mirin and sugar. Add onion wedges, cook 3 min until soft.
@@ -36,6 +40,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze beef, onion and sauce together. Cook rice fresh.
 
 # Oyakodon (Chicken and Egg Bowl) | jp | bowl | 20 | hkoq | chicken
+= Tender chicken and onion in soft, barely set egg with a sweet soy broth, on rice.
 @ https://japan.recipetineats.com/oyako-don-chicken-egg-rice/
 600g chicken-thigh, 1.5 onion, 10 egg, 0.75tsp dashi, 175ml mirin, 75ml soy >> 400g sushi-rice, 3 spring-onion
 - Boil 250ml water with dashi, mirin and soy in a large wide pan over medium heat.
@@ -44,6 +49,7 @@ window.RAW_RECIPES.push(String.raw`
 - Cover 1 min until just set. Cook fully set for a small child. Slide over cooked rice, top with spring onion.
 
 # Pork Yakisoba | jp | noodle | 25 | ko | pork
+= Springy fried noodles with pork and cabbage in a sweet, tangy sauce a bit like barbecue.
 @ https://japan.recipetineats.com/yakisoba-japanese-stir-fried-noodles/
 450g pork-shoulder (thinly sliced), 1tbsp sesame-oil, 3tbsp oil, 1 carrot, 200g cabbage, 100g shiitake, 3 spring-onion, 125g bean-sprouts, 60ml tonkatsu-sauce, 75ml worcestershire, 2tsp soy, 1tbsp tomato-sauce, 2tsp sugar, 0.75tsp dashi >> 450g noodles-hokkien, 40g pickled-ginger
 - Mix tonkatsu sauce, worcestershire, soy, tomato sauce, sugar and dashi.
@@ -53,6 +59,7 @@ window.RAW_RECIPES.push(String.raw`
 - Serve topped with pickled ginger.
 
 # Prawn Yaki Udon | jp | noodle | 20 | koq | prawn
+= Thick, chewy noodles tossed with prawns, cabbage and mushrooms in a savoury soy and sesame sauce.
 @ https://japan.recipetineats.com/yaki-udon-stir-fried-udon-noodles/
 700g prawns, 250g cabbage, 1 carrot, 125g shiitake, 5 spring-onion, 2tbsp oil, 3tbsp sesame-oil, 125ml soy, 125ml sake, 1tbsp mirin >> 900g udon
 - Mix soy, sake, mirin and 2tbsp sesame oil. Loosen udon in hot water, drain.
@@ -61,6 +68,7 @@ window.RAW_RECIPES.push(String.raw`
 - Add udon and prawns, fry until some noodles brown. Add sauce, toss until mostly evaporated. Cook in two batches.
 
 # Miso Ramen with Pork and Bean Sprouts | jp | soup | 30 | y | pork
+= Rich, salty-savoury noodle soup topped with gingery pork mince, crunchy sprouts and sweet corn.
 @ https://japan.recipetineats.com/home-made-miso-ramen/
 400g pork-mince, 2000ml chicken-stock, 200g miso, 2tbsp sake, 1tbsp mirin, 2tbsp soy, 1tbsp sugar, 1tbsp sesame-seeds, 4 garlic, 1.5tbsp ginger (finely chopped), 1tsp doubanjiang, 2tbsp oil, 500g bean-sprouts, 6 spring-onion >> 450g ramen, 150g corn
 - Boil sake and mirin. Stir in miso, half the soy, sugar, sesame seeds, grated garlic, a third of the ginger and doubanjiang until bubbling. Take off heat.
@@ -70,6 +78,7 @@ window.RAW_RECIPES.push(String.raw`
 - Cook ramen and corn, drain. Divide between bowls, ladle over soup, top with pork and spring onion.
 
 # Chicken Karaage | jp | fry | 60 | zckx | chicken
+= Bite-size chicken soaked in soy and ginger, fried twice until very crunchy, with lemon and mayo.
 @ https://japan.recipetineats.com/japanese-fried-chicken-karaage-chicken/
 900g chicken-thigh, 2.5tbsp soy, 2.5tbsp sake, 1.5tsp mirin, 1.5tbsp ginger (grated), 60g cornflour, 750ml oil (for frying) >> 400g sushi-rice, 300g cabbage, 1 lemon, 80g mayo
 - Mix 5cm chicken pieces with soy, sake, mirin and ginger. Marinate 30 min.
@@ -80,6 +89,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze after the first fry. Thaw in the fridge, then do the second fry until hot through.
 
 # Pork Okonomiyaki | jp | fry | 50 | zk | pork
+= Thick savoury cabbage pancake topped with pork belly, sweet brown sauce, mayo and seaweed.
 @ https://japan.recipetineats.com/okonomiyaki-japanese-savoury-pancake/
 450g flour, 1tsp dashi, 6 egg, 600g cabbage (finely shredded), 500g pork-belly (thinly sliced), 4tbsp oil >> 100ml tonkatsu-sauce, 80g mayo, 40g pickled-ginger, 2 nori
 - Whisk flour, dashi and 700ml water until smooth. Stir in 2 eggs and half the cabbage.
@@ -90,6 +100,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze cooked pancakes without toppings, up to 1 month. Reheat in the microwave.
 
 # Pork Gyoza | jp | dumpling | 50 | zkx | pork
+= Pan-fried dumplings with crisp bases and a juicy pork, cabbage and garlic filling, dipped in soy vinegar.
 @ https://www.recipetineats.com/gyoza-japanese-dumplings-potstickers/
 700g pork-mince, 200g cabbage (very finely chopped), 8 spring-onion, 3 garlic, 1.5tsp ginger (grated), 1.5tsp sesame-oil, 1.5tbsp cornflour, 1tbsp soy, 60 wonton-wrappers (round), 4tbsp oil >> 80ml soy, 80ml rice-vinegar, 1tbsp chilli-oil
 - Salt cabbage, stand 20 min, squeeze dry. Mix with pork, chopped spring onion, garlic, ginger, sesame oil, cornflour and soy.
@@ -100,6 +111,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze raw in a single layer. Cook from frozen with a splash more water and 2 min longer.
 
 # Nikujaga (Beef and Potato Stew) | jp | stew | 35 | hyko | beef
+= Homely one-pot of thin beef, soft potato and carrot in a light, sweet soy broth.
 @ https://japan.recipetineats.com/japanese-meat-and-potato-stew-nikujaga/
 600g beef-sliced, 1200g potato (3 cm chunks), 2 onion, 2 carrot, 2tbsp oil, 1.5tsp dashi, 100ml sake, 1.5tbsp mirin, 100ml soy, 2.5tbsp sugar, 125g green-beans >> 400g sushi-rice
 - Brown beef in oil over medium-high heat, separating the slices.
@@ -109,6 +121,7 @@ window.RAW_RECIPES.push(String.raw`
 - Boil green beans 2 min, scatter over. Serve with rice.
 
 # Hambagu in Mushroom Gravy | jp | fry | 45 | zyk | mixed
+= Soft, juicy beef and pork patties simmered in a dark, buttery mushroom and red wine gravy.
 @ https://japan.recipetineats.com/stewed-hamburg-steak-nikomi-hamburg-with-shimeji-mushroom-sauce/
 400g beef-mince, 400g pork-mince, 2 onion, 50g butter, 25g panko, 3tbsp milk, 1 egg, 2tbsp oil, 200g mushroom, 400ml beef-stock, 80ml red-wine, 3tbsp tomato-sauce, 1.5tbsp worcestershire >> 400g sushi-rice, 1 broccoli
 - Soften 1.5 finely chopped onions in half the butter, 3 min. Cool. Soak panko in milk.
@@ -119,6 +132,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze cooked patties in their gravy.
 
 # Pork and Potato Korokke | jp | fry | 70 | zckx | pork
+= Crisp crumbed croquettes of fluffy mashed potato and lightly sweet soy pork, with tangy brown sauce.
 @ https://japan.recipetineats.com/korokke-japanese-potato-and-ground-meat-croquettes/
 1000g potato, 500g pork-mince, 1 onion, 3tbsp soy, 1.5tbsp sake, 1.5tbsp mirin, 1tbsp sugar, 80g flour, 2 egg, 200g panko, 750ml oil (for frying) >> 400g cabbage, 100ml tonkatsu-sauce
 - Simmer whole potatoes 15-40 min until a skewer slides in. Peel and mash, leaving some lumps.
@@ -129,6 +143,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze crumbed and uncooked, wrapped individually. Fry from frozen until hot in the middle.
 
 # Tsukune (Chicken Meatballs) | jp | grill | 45 | zhk | chicken
+= Tender gingery chicken balls grilled on skewers and brushed with a sticky sweet soy glaze.
 @ https://japan.recipetineats.com/tsukune-japanese-chicken-meatballs/
 900g chicken-mince, 1 egg, 0.25 onion (grated), 2tsp ginger (grated), 90ml soy, 3tbsp cornflour, 3tbsp sake, 1tbsp oil, 80ml mirin, 1tbsp sugar >> 400g sushi-rice, 2 cucumber, 3 spring-onion
 - Set aside 2tsp soy. Boil the rest with mirin and sugar, then simmer 5 min until reduced by a third.
@@ -139,6 +154,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze boiled meatballs before grilling. Thaw, then glaze and grill.
 
 # Kakuni (Braised Pork Belly) | jp | stew | 190 | zyk | pork
+= Meltingly soft chunks of pork in a syrupy sauce of soy, sake, sugar and ginger.
 @ https://japan.recipetineats.com/kakuni-simmered-pork-belly/
 1200g pork-belly (skin off), 4 spring-onion, 70g ginger (sliced), 200ml sake, 120ml soy, 4tbsp sugar >> 400g sushi-rice, 200g green-beans
 - Cover pork, spring onion whites and ginger with water. Boil, then simmer covered on low 2 hours until tender. Keep pork submerged.
@@ -148,6 +164,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze pork in its sauce.
 
 # Japanese Dry Curry | jp | curry | 25 | zykoq | pork
+= Mildly spiced pork mince with onion, carrot and capsicum, cooked until thick and piled on rice.
 @ https://japan.recipetineats.com/japanese-dry-curry-recipe/
 700g pork-mince, 1 onion, 1 carrot, 0.5 capsicum, 1tbsp oil, 1tbsp ginger (grated), 4tbsp curry-powder (mild), 4tbsp tomato-sauce, 2tbsp worcestershire, 100ml beef-stock >> 400g sushi-rice
 - Soften finely chopped onion in oil over medium heat. Add pork, break up and cook until no longer pink.
@@ -157,6 +174,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze the curry up to 1 month.
 
 # Miso Salmon | jp | grill | 20 | zfhkx | fish
+= Salmon marinated overnight in a sweet, salty soybean paste, then grilled until charred at the edges.
 @ https://japan.recipetineats.com/miso-marinated-salmon-salmon-misozuke/
 ! 750 | Salt 30 min, then marinate overnight
 800g salmon, 100g miso, 4tbsp sake, 1.5tbsp mirin, 1.5tbsp sugar >> 400g sushi-rice, 2 cucumber, 2tbsp rice-vinegar, 1tsp sugar
@@ -167,6 +185,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze raw in the marinade up to 1 month, only if the salmon was not frozen before. Thaw overnight in the fridge.
 
 # Tuna Poke Bowl | jp | bowl | 55 | fh | fish
+= Raw tuna in a sesame soy dressing over seasoned rice with avocado, edamame, carrot and cucumber.
 @ https://www.recipetineats.com/tuna-poke-bowl/
 450g tuna-sashimi, 2tbsp soy, 2.5tsp dark-soy, 3tbsp sesame-oil, 2.5tbsp mirin, 2.5tbsp rice-vinegar, 3tsp sriracha, 2tsp ginger (grated) >> 520g sushi-rice, 80ml rice-vinegar, 2.5tsp sugar, 1 carrot, 1 cucumber, 1 avocado, 180g edamame, 2 spring-onion, 1tbsp sesame-seeds
 - Cook rice. Dissolve sugar and a pinch of salt in the 80ml vinegar, fold through hot rice. Cool 20 min.
@@ -177,6 +196,7 @@ window.RAW_RECIPES.push(String.raw`
 - For a small child or anyone pregnant, sear the tuna until cooked through first.
 
 # Beef Soba Bowl with Green Beans | jp | noodle | 25 | fh | beef
+= Sliced seared steak on cool buckwheat noodles with crisp beans and a gingery soy vinegar dressing.
 @ https://www.recipetineats.com/beef-bean-soba/
 700g beef-steak, 1tbsp oil >> 450g soba, 500g green-beans, 80ml soy, 100ml oil, 150ml rice-vinegar, 2.5tbsp mirin, 1.5tbsp brown-sugar, 1.5tbsp ginger (finely chopped), 2 garlic, 3 spring-onion, 30g fried-shallots
 - Shake soy, 100ml oil, vinegar, mirin, brown sugar, ginger and crushed garlic in a jar.
@@ -185,6 +205,7 @@ window.RAW_RECIPES.push(String.raw`
 - Top noodles with beans and steak. Pour over dressing, finish with spring onion and fried shallots.
 
 # Beef Bulgogi | kr | stirfry | 25 | ykx | beef
+= Paper-thin beef in a sweet soy, garlic and apple marinade, fried fast until caramelised.
 @ https://www.recipetineats.com/korean-beef-bowl-bulgogi-korean-bbq-beef/
 ! 60 | Marinate 1 hour, or overnight
 800g beef-steak (very thinly sliced), 120ml soy, 3tbsp brown-sugar, 2tbsp mirin, 1tbsp sesame-oil, 1.5 onion, 4 garlic, 0.5 apple (grated), 1tsp ginger (grated), 2 spring-onion, 1 carrot, 2tbsp oil, 1tbsp sesame-seeds >> 400g sushi-rice
@@ -194,6 +215,7 @@ window.RAW_RECIPES.push(String.raw`
 - Toss through sesame seeds. Serve on rice with spring onion greens.
 
 # Bibimbap | kr | bowl | 70 | hyx | beef
+= Rice topped with separate piles of seasoned vegetables, garlicky beef, a fried egg and sweet chilli-bean sauce.
 @ https://www.recipetineats.com/bibimbap/
 500g beef-steak (very thinly sliced), 0.25 apple (grated), 6 garlic, 1tsp ginger (grated), 2.5tbsp soy, 1tbsp honey, 2tbsp sesame-oil, 4tbsp oil, 2 carrot, 2 zucchini, 240g spinach, 200g shiitake, 350g bean-sprouts >> 400g sushi-rice, 5 egg, 80g gochujang, 2tbsp mirin, 2tbsp rice-vinegar, 1tbsp sugar, 1tbsp sesame-seeds
 - Marinate beef in apple, half the garlic, ginger, 1.5tbsp soy, honey and a third of the sesame oil, 30 min.
@@ -204,6 +226,7 @@ window.RAW_RECIPES.push(String.raw`
 - Arrange vegetables, beef and egg over rice. Add sesame seeds and sauce to taste.
 
 # Japchae | kr | noodle | 40 | k | beef
+= Slippery, chewy sweet potato noodles tossed with beef, mushrooms and vegetables in sesame and soy.
 @ https://www.recipetineats.com/japchae-korean-noodles/
 500g beef-steak (thin strips), 80ml soy, 1.5tbsp sugar, 5 garlic, 1.5tbsp sesame-oil, 4tbsp oil, 1 onion, 3 spring-onion, 200g shiitake, 2 carrot, 1 capsicum, 180g spinach, 2tbsp sesame-seeds >> 250g glass-noodles
 - Marinate beef in 1tbsp soy, 1tbsp sugar, most of the garlic and pepper, 15 min.
@@ -213,6 +236,7 @@ window.RAW_RECIPES.push(String.raw`
 - Fry beef in the last oil, 2 min, until just cooked. Toss everything with sesame seeds, serve warm.
 
 # Kimchi Fried Rice with Eggs | kr | rice | 20 | sox | egg
+= Tangy, spicy rice fried with fermented cabbage and mushrooms, topped with fried eggs.
 @ https://www.recipetineats.com/korean-kimchi-fried-rice/
 ! 480 | Cook and chill the rice the day before
 400g rice (cooked ahead and chilled), 450g kimchi, 300g mushroom, 3 garlic, 1.5tbsp gochujang, 2tbsp oil, 1tbsp sesame-oil >> 10 egg, 3 spring-onion, 2 nori
@@ -224,6 +248,7 @@ window.RAW_RECIPES.push(String.raw`
 - Fry eggs in the last of the oil. Serve on the rice with spring onion and shredded nori.
 
 # Tteokbokki with Eggs | kr | stew | 45 | cso | egg
+= Chewy rice cakes and boiled eggs in a thick, fiery, sweet red chilli sauce.
 @ https://www.koreanbapsang.com/tteokbokki-spicy-stir-fried-rice-cakes/
 800g rice-cakes, 250g cabbage, 1tsp dashi, 5tbsp gochujang, 1tbsp gochugaru, 1.5tbsp soy, 5tbsp sugar, 5 garlic, 4 spring-onion, 5 egg
 - Soak rice cakes in cold water 20 min, drain. Hard-boil eggs 9 min, peel.
@@ -233,6 +258,7 @@ window.RAW_RECIPES.push(String.raw`
 - Add spring onion and eggs for the last 2 min. Serve hot.
 
 # Kimchi Jjigae (Kimchi and Pork Stew) | kr | stew | 45 | zyso | pork
+= Sour, spicy red broth with fermented cabbage, rich pork belly and chunks of tofu.
 @ https://www.koreanbapsang.com/kimchi-jjigae-kimchi-stew/
 750g kimchi (with its juice), 500g pork-belly, 1tbsp gochugaru, 3 garlic, 2tbsp oil, 450g tofu-firm, 5 spring-onion, 1tbsp soy >> 400g sushi-rice
 - Squeeze out and keep the kimchi juice. Cut kimchi and pork into bite-size pieces.
@@ -242,6 +268,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze before adding tofu, which turns spongy. Add fresh tofu when reheating.
 
 # Sundubu Jjigae (Silken Tofu Stew) | kr | stew | 30 | hsoq | tofu
+= Very soft tofu in a bubbling, spicy red broth with pork, fermented cabbage and egg.
 @ https://www.koreanbapsang.com/kimchi-soondubu-jjigae-soft-tofu-stew-kimchi/
 900g tofu-silken, 200g kimchi (with its juice), 250g pork-belly (thinly sliced), 1.5tbsp gochugaru, 5 garlic, 2tbsp sesame-oil, 1tsp dashi, 3 spring-onion, 5 egg >> 400g sushi-rice
 - Slice pork and kimchi into thin strips. Stir-fry with gochugaru, garlic and sesame oil over medium heat, 4 min.
@@ -250,6 +277,7 @@ window.RAW_RECIPES.push(String.raw`
 - Crack in the eggs, cover until set to your liking. Top with spring onion, serve bubbling with rice.
 
 # Jeyuk Bokkeum (Spicy Pork) | kr | stirfry | 50 | zys | pork
+= Thin pork in a hot, sweet, garlicky red chilli marinade, fried until sticky and wrapped in lettuce.
 @ https://www.koreanbapsang.com/dweji-bulgogi-korean-spicy-pork-bbq/
 1000g pork-shoulder (thinly sliced), 1 onion, 4 spring-onion, 120g gochujang, 1.5tbsp gochugaru, 3tbsp soy, 3tbsp mirin, 2tbsp sugar, 1tbsp honey, 2tbsp sesame-oil, 6 garlic, 1tbsp ginger (grated), 0.5 apple (grated), 1tbsp oil >> 400g sushi-rice, 1 lettuce
 - Mix gochujang, gochugaru, soy, mirin, sugar, honey, sesame oil, crushed garlic, ginger and apple.
@@ -259,6 +287,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze raw in the marinade. Thaw in the fridge, then fry.
 
 # Dakgangjeong (Sticky Korean Fried Chicken) | kr | fry | 60 | cx | chicken
+= Crunchy double-fried chicken pieces in a sticky honey, garlic and chilli glaze with chopped peanuts.
 @ https://www.koreanbapsang.com/dakgangjeong-sweet-crispy-chicken/
 900g chicken-thigh, 3 garlic, 1tbsp ginger (grated), 2tbsp sake, 100g cornflour, 750ml oil (for frying), 2tbsp soy, 100ml mirin, 60ml rice-vinegar, 2tbsp gochujang, 100g honey, 1tbsp sesame-oil, 3tbsp brown-sugar >> 400g sushi-rice, 30g peanuts, 1 cucumber
 - Mix bite-size chicken with a third of the garlic and ginger, sake, salt and pepper. Rest 20 min.
@@ -268,6 +297,7 @@ window.RAW_RECIPES.push(String.raw`
 - Warm the sauce, toss chicken through. Top with chopped peanuts, serve with rice and cucumber.
 
 # Haemul Pajeon (Seafood Pancakes) | kr | fry | 40 | k | seafood
+= Crisp-edged savoury pancakes packed with mixed seafood and long spring onions, with a soy vinegar dip.
 @ https://www.koreanbapsang.com/haemul-pajeon/
 700g marinara-mix, 1.5tbsp sesame-oil, 14 spring-onion, 300g flour, 2 egg, 180ml oil >> 2tbsp soy, 1tbsp rice-vinegar, 0.5tsp gochugaru, 1tsp sugar
 - Drain seafood well, chop small, toss with sesame oil. Halve spring onions crosswise.
@@ -277,6 +307,7 @@ window.RAW_RECIPES.push(String.raw`
 - Cut up. Dip in soy, vinegar, gochugaru, sugar and 2tbsp water.
 
 # Galbijjim (Braised Short Ribs) | kr | stew | 160 | zykw | beef
+= Fall-apart beef ribs in a sweet soy, apple and garlic sauce with radish, carrot and shiitake.
 @ https://www.koreanbapsang.com/galbijjim-korean-braised-beef-short/
 % low 9 | high 6 | Soak the ribs 30 min, but skip the boiling. Add no water. Everything goes in raw; sesame oil and greens at the end.
 1700g beef-ribs, 1.5 onion, 1tbsp ginger (sliced), 10 garlic, 3 spring-onion, 150ml soy, 2tbsp sugar, 2tbsp honey, 80ml mirin, 1 apple (grated), 2tbsp sesame-oil, 350g daikon, 15g dried-shiitake, 2 carrot >> 400g sushi-rice
@@ -288,6 +319,7 @@ window.RAW_RECIPES.push(String.raw`
 ~ Freeze ribs, vegetables and sauce together.
 
 # Dakdoritang (Spicy Chicken Stew) | kr | stew | 45 | yso | chicken
+= Bone-in chicken, potato and carrot simmered in a thick, garlicky red chilli sauce with some sweetness.
 @ https://www.koreanbapsang.com/dak-doritang-korean-spicy-chicken-stew/
 1500g chicken-bone-in, 400g potato, 1 carrot, 1 onion, 10 garlic, 1tbsp ginger (sliced), 3 spring-onion, 3tbsp gochugaru, 2tbsp sugar, 100ml soy, 2tbsp mirin, 2tbsp gochujang, 1tbsp sesame-oil, 1tsp sesame-seeds >> 400g sushi-rice
 - Boil chicken in 450ml water with gochugaru, sugar, soy, mirin and gochujang. Cover, cook on medium 15 min, stirring now and then.

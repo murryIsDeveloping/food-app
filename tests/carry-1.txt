@@ -1,0 +1,7 @@
+# Saved data from an older version. Serve the old version, run its flow.txt and then this with one -ChromeProfile;
+# then serve the new version on the same address and run carry-2.txt with the same profile.
+goto 
+wait 2500
+js Store.update(s => { s.meta['butter-chicken'] = { love: true, rating: 5, notes: 'Extra naan' }; s.settings.kids = 2; s.stash.push({ id: 'zz', rid: 'spaghetti-bolognese', name: 'Spaghetti Bolognese', portions: 3, date: '2026-12-01' }); }) && ''
+js (() => { const t = localStorage.getItem(Store.KEY), s = JSON.parse(t); localStorage.setItem('carry-copy', t); return [t.length + ' characters', s.history.length + ' cooked', s.own.length + ' own', s.stash.length + ' frozen', s.plan && s.plan.meals.length + ' planned', D.recipes.length + ' recipes'].join(', '); })()
+expect !window.Photos && Store.state.history.length > 3 && Store.state.own.length > 0 && !!Store.state.plan

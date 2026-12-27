@@ -1,0 +1,84 @@
+# Photos and descriptions. Needs at least a few real photos in images/ and data/photos/.
+size 390 844
+date 2026-12-14T10:00:00
+goto #/meals
+wait 900
+expect D.problems.length === 0 || D.problems.join(' / ')
+expect Photos.all().length > 5
+say Cards
+expect document.querySelectorAll('#list .desc').length > 20
+expect [...document.querySelectorAll('#list .plate')].slice(0, 5).every(p => p.querySelector('svg'))
+js (() => { window.A = D.recipes.filter(r => r.photo); window.N = D.recipes.find(r => !r.photo); return A.length + ' photos, ' + D.recipes.filter(r => !r.photo).length + ' without'; })()
+expect performance.getEntriesByType('resource').filter(x => x.name.includes('/images/')).length < 45
+say A broken photo leaves the icon
+js (() => { const i = document.createElement('img'); i.className = 'snap'; i.src = 'images/none.jpg'; document.querySelector('#list .plate').append(i); window.broken = i; })()
+wait 400
+expect !broken.isConnected && !!document.querySelector('#list .plate svg')
+say Search finds words in descriptions, after names
+js (() => { const r = D.recipes.find(x => x.desc && x.descKey.split(' ').some(w => w.length > 6 && !(' ' + x.search).includes(' ' + w.replace(/s$/, '')))); window.W = r.descKey.split(' ').find(w => w.length > 6 && !(' ' + r.search).includes(' ' + w.replace(/s$/, ''))); window.WR = r.name; const q = document.querySelector('#q'); q.value = W; q.dispatchEvent(new Event('input', { bubbles: true })); return W + ' for ' + r.name; })()
+wait 400
+expect document.querySelector('#results').textContent.includes(WR)
+click Clear search
+say Recipe page
+js location.hash = '#/recipe/' + A[0].id
+wait 600
+expect (() => { const i = document.querySelector('.hero .snap'); return i.naturalWidth === 600 && Math.abs(i.clientWidth / i.clientHeight - 4 / 3) < .02 && i.alt === A[0].name; })()
+expect document.querySelector('.lead').textContent === A[0].desc
+expect document.querySelector('.credit').textContent.includes(A[0].photo.who) && document.querySelector('.credit a').href === A[0].photo.link
+shot p-recipe
+say This week's photos are saved without being looked at
+js Store.update(s => { s.plan = { id: 'p', created: '2026-12-14', nights: 3, out: 0, meals: A.slice(-3).map((r, i) => ({ uid: 'a' + i, rid: r.id, portions: 5, freeze: 0 })), defrosts: [], days: null, shop: Store.emptyShop() }; }) && 'planned'
+wait 900
+expect caches.open('dinner-sorted-photos').then(async c => (await Promise.all(A.slice(-3).map(r => c.match(r.photo.src)))).every(Boolean))
+goto #/
+wait 300
+shot p-week
+say Save them all
+goto #/more
+wait 300
+expect /of \d+ saved so far/.test(document.querySelector('#phnote').textContent)
+shot p-more
+click css:#phsave
+js new Promise(r => { const t = setInterval(() => { if (!document.querySelector('#phsave') || document.querySelector('#phsave').hidden) { clearInterval(t); r('done'); } }, 200); setTimeout(() => { clearInterval(t); r('timed out'); }, 40000); })
+expect /^All \d+ are saved/.test(document.querySelector('#phnote').textContent)
+expect Photos.have().then(n => n === Photos.all().length)
+click Photo credits
+wait 200
+expect document.querySelectorAll('.credits li').length === A.length && document.documentElement.scrollWidth <= 390
+shot p-credits
+say Our own photo
+goto #/edit/new
+click css:input[name=name]
+type Nan's Pie
+js (() => { const f = document.querySelector('#own'); f.elements.main.value = '500g beef mince'; f.elements.desc.value = 'The one from Sunday lunches.'; const c = document.createElement('canvas'); c.width = 3000; c.height = 4000; const x = c.getContext('2d'); for (let i = 0; i < 4000; i++) { x.fillStyle = `hsl(${i % 60} 70% ${20 + i % 50}%)`; x.fillRect(Math.random() * 3000, Math.random() * 4000, 200, 200); } return new Promise(r => c.toBlob(b => { window.big = new File([b], 'p.jpg', { type: 'image/jpeg' }); r(Math.round(b.size / 1000) + ' KB from the camera'); }, 'image/jpeg', .95)); })()
+js window.give = f => { const i = document.querySelector('[data-ownphoto]'), d = new DataTransfer(); d.items.add(f); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); }; give(big)
+wait 1200
+js 'shrunk to ' + Math.round(document.querySelector('#own').elements.photo.value.length / 1000) + ' KB'
+expect document.querySelector('#ownpic img').naturalWidth === 600 && document.querySelector('#own').elements.photo.value.length < 60000
+shot p-own-form
+click Save recipe
+wait 500
+expect document.querySelector('.hero .snap').src.startsWith('data:image/jpeg') && document.querySelector('.lead').textContent === 'The one from Sunday lunches.' && !document.querySelector('.credit')
+shot p-own
+expect JSON.parse(Store.exportText()).own[0].photo.startsWith('data:image/jpeg')
+expect JSON.parse(localStorage.getItem(Store.KEY)).own[0].photo === Store.state.own[0].photo
+say Not a picture
+goto #/edit/new
+js give(new File(['junk'], 'x.jpg', { type: 'image/jpeg' }))
+wait 300
+expect /can.t read that picture/.test(document.querySelector('#toast').textContent) && !document.querySelector('#own').elements.photo.value
+say Phone is full: the recipe is kept, the photo is not
+js (() => { let n = 0; for (const size of [1e6, 1e5, 1e4]) for (;;) { try { localStorage.setItem('fill' + n, 'x'.repeat(size)); n++; } catch (e) { break; } } localStorage.removeItem('fill' + (n - 1)); return n + ' fillers'; })()
+js (() => { const f = document.querySelector('#own'); f.elements.name.value = 'Full Pie'; f.elements.main.value = '1 onion'; give(big); })()
+wait 1200
+click Save recipe
+wait 400
+expect /no room for the photo/.test(document.querySelector('#toast').textContent)
+expect Store.state.own.length === 2 && !D.recipes.find(r => r.name === 'Full Pie').photo && JSON.parse(localStorage.getItem(Store.KEY)).own.length === 2
+js Object.keys(localStorage).filter(k => k.startsWith('fill')).forEach(k => localStorage.removeItem(k))
+size 320 640
+js location.hash = '#/recipe/' + A[1].id
+wait 300
+expect document.documentElement.scrollWidth <= 320
+goto #/more
+expect document.documentElement.scrollWidth <= 320

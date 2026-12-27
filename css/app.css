@@ -141,3 +141,22 @@ main:focus-visible { outline: none }
 .foot > div { grid-template-columns: minmax(0, 1fr) }
 .tray button, .tray .slot { min-width: 24px } .tray .dish { width: 66%; height: auto } .tray p { flex: none; white-space: nowrap; padding-left: 4px }
 .wiz + .top + h2 { margin-top: 10px }
+
+/* photos: always over the drawn icon, always the same box, so nothing moves when one arrives or is missing */
+.plate, .tray button { position: relative }
+.snap { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit }
+.meal .plate { width: 104px } .meal .plate .dish { width: 46px; height: 46px } .meal { min-height: 104px; contain-intrinsic-size: auto 118px }
+.desc { font-size: .875rem; line-height: 1.35; margin-top: 5px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
+.hero { position: relative } .hero.photo { padding-top: 0 } .hero.photo .snap { position: static; display: block; height: auto; aspect-ratio: 4 / 3; width: calc(100% + 32px); margin: 0 -16px }
+.hero.photo .bar { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px; margin: 0 } .hero.photo .bar .round, .hero.photo .bar .round:hover { background: rgb(10 20 15 / .62); color: #fff } .hero.photo .bar :focus-visible { outline-color: #fff }
+.hero.photo .snap { border-radius: 0 }
+.hero.photo .in { margin-top: 16px } .hero.photo .in > .dish { display: none }
+.lead { font-size: 1.12rem; line-height: 1.4; margin-bottom: 14px; max-width: 46ch }
+.credit { color: var(--soft); font-size: .84rem; margin-top: 10px } .credit a { color: inherit }
+.credits li { padding: 11px 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; content-visibility: auto; contain-intrinsic-size: auto 68px } .credits > li > a { font-weight: 650; padding: 3px 0 } .credits span, .credits span a { color: var(--soft); font-size: .9rem }
+.addphoto { display: flex; align-items: center; gap: 14px } .addphoto img { width: 120px; height: 90px; border-radius: 12px; object-fit: cover }
+@media (min-width: 760px) { .hero.photo { display: grid; grid-template-columns: minmax(0, 480px) 1fr; column-gap: 32px; padding: 0 26px 0 0; overflow: hidden } .hero.photo .snap { width: 100%; margin: 0 } .hero.photo .in { align-self: center; margin: 0 } .hero.photo h1 { font-size: 2.3rem } }
+@media (max-width: 350px) { .meal .plate { width: 84px } }
+/* on phones the button sits by the name, so the sentence gets the full width */
+@media (max-width: 799px) { .meal.said .txt { flex: 1; padding-right: 14px } .meal.said h3, .meal.said .meta { padding-right: 44px } .meal.said .side { position: absolute; top: 4px; right: 4px; padding: 0 }
+  .meal.ours .side { flex-direction: column; padding-right: 4px } }

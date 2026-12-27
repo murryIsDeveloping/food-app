@@ -8,5 +8,6 @@ click Use it now
 wait 2500
 expect document.querySelector('#update').className === ''
 js caches.keys().then(k => k.join(', '))
-expect caches.keys().then(k => k.includes('someone-elses-site') && k.filter(x => x.startsWith('dinner-sorted-')).length === 1)
+expect caches.keys().then(k => k.includes('someone-elses-site') && k.filter(x => x.startsWith('dinner-sorted-')).length === 2 && k.includes('dinner-sorted-photos'))
 expect Store.state.manual[0].text === 'Milk'
+expect caches.open('dinner-sorted-photos').then(async c => (await c.keys()).length > 0)

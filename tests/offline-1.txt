@@ -9,3 +9,7 @@ js caches.keys().then(async k => { const c = await caches.open(k.find(x => x.sta
 js Store.update(s => { s.manual.push({ id: 'keep', text: 'Milk', done: false }); }) && 'saved'
 cdp Page.getInstallabilityErrors
 cdp Page.getAppManifest
+say Photos: one in this week's plan is saved, others are not
+js Store.update(s => { const r = D.recipes.filter(r => r.photo).pop(); s.plan = { id: 'p', created: '2026-12-14', nights: 1, out: 0, meals: [{ uid: 'a', rid: r.id, portions: 5, freeze: 0 }], defrosts: [], days: null, shop: Store.emptyShop() }; }) && 'planned'
+wait 1200
+js caches.open('dinner-sorted-photos').then(async c => (await c.keys()).length + ' photos kept, version cache has none: ' + !(await (await caches.open((await caches.keys()).find(k => k.startsWith('dinner-sorted-') && k !== 'dinner-sorted-photos'))).keys()).some(r => r.url.includes('/images/')))

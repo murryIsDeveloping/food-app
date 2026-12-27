@@ -51,6 +51,15 @@
       subs.forEach(f => f(s));
       return s;
     },
+    // For big things like photos. Changes nothing and returns false unless it fits with room to spare for plans.
+    tryUpdate(fn) {
+      const next = JSON.parse(JSON.stringify(Store.state)); fn(next); next.changed = new Date().toISOString();
+      const text = JSON.stringify(next);
+      try { backend.write(text + ' '.repeat(300000)); backend.write(text); }
+      catch (e) { try { backend.write(JSON.stringify(Store.state)); } catch (_) { } return false; }
+      Store.failed = false; Store.receive(next);
+      return true;
+    },
     receive(s) { Store.state = tidy(s); subs.forEach(f => f(Store.state)); },
     subscribe: f => subs.push(f),
     exportText: () => JSON.stringify(Store.state, null, 1),
