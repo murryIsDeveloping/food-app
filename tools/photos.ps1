@@ -33,12 +33,12 @@ function Get-Jpeg($bmp, [long]$quality) {
 function Save-Photo($src, $dst, $fx, $fy, $zoom, $light) {
   $dst = Get-FullPath $dst; $img = Open-Picture $src
   try {
-    $zoom = [Math]::Max(1, $zoom); $fx = [Math]::Min(1, [Math]::Max(0, $fx)); $fy = [Math]::Min(1, [Math]::Max(0, $fy))
+    $zoom = [Math]::Max([double]1, [double]$zoom); $fx = [Math]::Min([double]1, [Math]::Max([double]0, [double]$fx)); $fy = [Math]::Min([double]1, [Math]::Max([double]0, [double]$fy))
     $w = [Math]::Min($img.Width, $img.Height * 4 / 3) / $zoom; $h = $w * 3 / 4
     $small = $w -lt 600
     $bmp, $g = New-Canvas 600 450 ([Drawing.Color]::White)
     $attr = New-Object Drawing.Imaging.ImageAttributes; $attr.SetWrapMode('TileFlipXY')
-    if ($light) { $m = New-Object Drawing.Imaging.ColorMatrix; $k = [float](1 + [Math]::Max(-0.3, [Math]::Min(0.3, $light))); $m.Matrix00 = $k; $m.Matrix11 = $k; $m.Matrix22 = $k; $attr.SetColorMatrix($m) }
+    if ($light) { $m = New-Object Drawing.Imaging.ColorMatrix; $k = [float](1 + [Math]::Max([double]-0.3, [Math]::Min([double]0.3, [double]$light))); $m.Matrix00 = $k; $m.Matrix11 = $k; $m.Matrix22 = $k; $attr.SetColorMatrix($m) }
     $g.DrawImage($img, (New-Object Drawing.Rectangle 0, 0, 600, 450), [float](($img.Width - $w) * $fx), [float](($img.Height - $h) * $fy), [float]$w, [float]$h, [Drawing.GraphicsUnit]::Pixel, $attr)
     $g.Dispose()
     foreach ($q in 82, 78, 74, 70, 66, 62, 58, 54, 50, 45, 40, 35, 30) { $bytes = Get-Jpeg $bmp $q; if ($bytes.Length -le 45000 -or ($q -le 62 -and $bytes.Length -le 59000)) { break } }

@@ -1,6 +1,6 @@
 /* Keeps the whole app on the phone. Run tools/stamp.sh before publishing: it changes VERSION, which is what tells
    installed phones there is something new. Saved plans live in localStorage and are never touched here. */
-const VERSION = '1ce0aa8a63';
+const VERSION = '6f338ca1b2';
 const PREFIX = 'dinner-sorted-', CACHE = PREFIX + VERSION, PHOTOS = PREFIX + 'photos';   // PHOTOS outlives updates
 importScripts('js/files.js');
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/files.js', 'js/photo-meta.js', 'js/data.js', 'js/store.js', 'js/plan.js', 'js/icons.js', 'js/photos.js', 'js/app.js', 'data/ingredients.js',

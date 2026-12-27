@@ -21,4 +21,23 @@ self.RECIPE_FILES = [
   'data/recipes/19-fresh-and-freezer.js',
 ];
 self.PHOTO_FILES = [
+  'data/photos/01.js',
+  'data/photos/02.js',
+  'data/photos/03.js',
+  'data/photos/04.js',
+  'data/photos/05.js',
+  'data/photos/06.js',
+  'data/photos/07.js',
+  'data/photos/08.js',
+  'data/photos/09.js',
+  'data/photos/10.js',
+  'data/photos/11.js',
+  'data/photos/12.js',
+  'data/photos/13.js',
+  'data/photos/14.js',
+  'data/photos/15.js',
+  'data/photos/16.js',
+  'data/photos/17.js',
+  'data/photos/18.js',
+  'data/photos/19.js',
 ];
