@@ -1,9 +1,9 @@
 /* Keeps the whole app on the phone. Run tools/stamp.sh before publishing: it changes VERSION, which is what tells
    installed phones there is something new. Saved plans live in localStorage and are never touched here. */
-const VERSION = '763e7a07f8';
+const VERSION = '67337c94b6';
 const PREFIX = 'dinner-sorted-', CACHE = PREFIX + VERSION, PHOTOS = PREFIX + 'photos';   // PHOTOS outlives updates
 importScripts('js/files.js');
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/files.js', 'js/photo-meta.js', 'js/data.js', 'js/store.js', 'js/plan.js', 'js/icons.js', 'js/photos.js', 'js/draw.js', 'js/app.js', 'data/ingredients.js',
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/files.js', 'js/photo-meta.js', 'js/data.js', 'js/merge.js', 'js/store.js', 'js/sync.js', 'js/plan.js', 'js/icons.js', 'js/photos.js', 'js/draw.js', 'js/app.js', 'data/ingredients.js',
   'fonts/bricolage-latin.woff2', 'fonts/bricolage-latin-ext.woff2', 'fonts/bricolage-vietnamese.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -20,6 +20,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 
 self.addEventListener('message', e => { if (e.data === 'update') self.skipWaiting(); });
 
+// Only this app's own files. Anything else, sync included, goes straight to the network and is never kept.
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return;

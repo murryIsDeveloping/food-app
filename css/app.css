@@ -160,3 +160,6 @@ main:focus-visible { outline: none }
 /* on phones the button sits by the name, so the sentence gets the full width */
 @media (max-width: 799px) { .meal.said .txt { flex: 1; padding-right: 14px } .meal.said h3, .meal.said .meta { padding-right: 44px } .meal.said .side { position: absolute; top: 4px; right: 4px; padding: 0 }
   .meal.ours .side { flex-direction: column; padding-right: 4px } }
+
+/* sync */
+.bad { color: var(--warn); font-weight: 650 } .syncmsg { min-height: 1.45em; margin: 10px 0; color: var(--warn); font-weight: 600 }

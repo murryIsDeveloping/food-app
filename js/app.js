@@ -148,7 +148,7 @@
         `<div class="nights" aria-hidden="true">${icons.slice(0, 7).map(k => `<span class="${k}">${dish(k === 'cook' ? 'stirfry' : k === 'cold' ? 'frozen' : 'out')}</span>`).join('')}${'<span></span>'.repeat(Math.max(0, 7 - total))}</div>
         <p class="soft" role="status">${total === 7 ? 'That’s all 7 nights.' : total < 7 ? many(7 - total, 'night') + ' left open. That’s fine.' : 'That’s ' + total + ' nights, ' + (total - 7) + ' more than a week.'}</p>
         <div class="gap-s">${line('nights', 'Nights cooking', 'Something fresh on the stove')}${line('defrost', 'Freezer nights', 'Something we made earlier')}${line('out', 'Nights out', 'Takeaway counts')}</div>
-        ${undone.length ? `<section class="gap"><h2>Did you cook these?</h2><p class="soft small">Tick what you made. It helps with suggestions.</p><ul class="items gap-s">${undone.map(m => `<li><button class="tick" role="checkbox" aria-checked="false" data-do="quickcooked" data-uid="${m.uid}"><span class="box">${ui('check')}</span><span class="t"><b>${esc(R(m.rid).name)}</b></span></button></li>`).join('')}</ul></section>` : ''}`
+        ${undone.length ? `<section class="gap"><h2>Did you cook these?</h2><p class="soft small">Tick what you made. It helps with suggestions.</p><ul class="items gap-s">${undone.map(m => `<li><button class="tick" role="checkbox" aria-checked="false" data-do="quickcooked" data-uid="${esc(m.uid)}"><span class="box">${ui('check')}</span><span class="t"><b>${esc(R(m.rid).name)}</b></span></button></li>`).join('')}</ul></section>` : ''}`
     };
   }
   function planPick(d) {
@@ -167,7 +167,7 @@
       html: wizHead(3, '#/plan/2') + head(left > 0 ? 'Goes well with those' : 'That’s the week', left > 0 ? '' : 'Swap anything you like, or carry on.') + finder({ key: 'match', ranked: true, picked: d.meals, opts: {} })
     };
   }
-  const slowSwitch = (m, r, where) => !r.slow ? '' : r.slowOnly ? `<div class="how"><p>${ui('slow').replace('class="ic', 'style="vertical-align:-6px" class="ic')} ${D.slowText(r, S().settings.dinner)}.</p></div>` : `<div class="how"><div class="seg" role="group" aria-label="How to cook it"><button data-do="method" data-uid="${m.uid || ''}" data-id="${r.id}" data-slow="" data-k="norm-${m.uid}" aria-pressed="${!m.slow}">Normal</button><button data-do="method" data-uid="${m.uid || ''}" data-id="${r.id}" data-slow="1" data-k="slow-${m.uid}" aria-pressed="${!!m.slow}">Slow cooker</button></div>${m.slow && where !== 'recipe' ? `<p>${D.slowText(r, S().settings.dinner)}.</p>` : ''}</div>`;
+  const slowSwitch = (m, r, where) => !r.slow ? '' : r.slowOnly ? `<div class="how"><p>${ui('slow').replace('class="ic', 'style="vertical-align:-6px" class="ic')} ${D.slowText(r, S().settings.dinner)}.</p></div>` : `<div class="how"><div class="seg" role="group" aria-label="How to cook it"><button data-do="method" data-uid="${esc(m.uid)}" data-id="${r.id}" data-slow="" data-k="norm-${esc(m.uid)}" aria-pressed="${!m.slow}">Normal</button><button data-do="method" data-uid="${esc(m.uid)}" data-id="${r.id}" data-slow="1" data-k="slow-${esc(m.uid)}" aria-pressed="${!!m.slow}">Slow cooker</button></div>${m.slow && where !== 'recipe' ? `<p>${D.slowText(r, S().settings.dinner)}.</p>` : ''}</div>`;
   function fillDefrosts(s) {
     const d = s.draft; while (d.defrosts.length > d.defrost) d.defrosts.pop();
     while (d.defrosts.length < d.defrost) d.defrosts.push({ uid: Store.id(), stashId: null, rid: null, name: '', portions: eaters() });
@@ -181,7 +181,7 @@
       const r = R(m.rid); if (!r) return '';
       return `<section class="block"><div class="head">${plate(r, '', 1)}<div><h3>${esc(r.name)}</h3>${flags(r).replace(/<span class="flag">.*?<\/span>/g, '')}</div></div>
         <div class="rowline"><span>Portions to eat</span>${stepper('portion', m.portions, 'portions of ' + r.name, { uid: m.uid }, 1, 20)}</div>
-        ${D.has(r, 'z') ? `<div class="rowline"><span>Extra to freeze${m.freeze ? '' : `<br><button class="link small" data-do="double" data-uid="${m.uid}">Make double</button>`}</span>${stepper('freeze', m.freeze, 'extra portions to freeze of ' + r.name, { uid: m.uid }, 0, 20)}</div>` : ''}${slowSwitch(m, r)}</section>`;
+        ${D.has(r, 'z') ? `<div class="rowline"><span>Extra to freeze${m.freeze ? '' : `<br><button class="link small" data-do="double" data-uid="${esc(m.uid)}">Make double</button>`}</span>${stepper('freeze', m.freeze, 'extra portions to freeze of ' + r.name, { uid: m.uid }, 0, 20)}</div>` : ''}${slowSwitch(m, r)}</section>`;
     };
     const cold = (x, i) => `<section class="block"><div class="head"><span class="plate sm jp">${dish('frozen')}</span><div><h3>${x.name ? esc(x.name) : 'Freezer night' + (d.defrosts.length > 1 ? ' ' + (i + 1) : '')}</h3><p class="meta">${x.name ? (x.rid && R(x.rid) && R(x.rid).fresh.length ? 'We’ll add ' + D.list(R(x.rid).fresh.slice(0, 3).map(f => D.short(f.id))) + ' to the list' : 'From the freezer') : 'What’s coming out of the freezer?'}</p></div></div>
         ${x.name ? `<div class="rowline"><span>Portions</span>${stepper('coldportion', x.portions, 'portions of ' + x.name, { uid: x.uid }, 1, 20)}</div>` : ''}<div class="how">${act('choosecold', x.name ? 'Change' : 'Choose a meal', 'full', { uid: x.uid })}</div></section>`;
@@ -214,11 +214,11 @@
     const row = uid => {
       const e = entry(p, uid); if (!e) return '';
       if (e.out) return `<li class="meal"><span class="open"><span class="plate my">${dish('out')}</span><span class="txt"><h3>Night out</h3></span></span></li>`;
-      if (e.d) { const x = e.d; return `<li class="meal ${x.eaten ? 'done' : ''}"><${x.rid && e.r ? `a class="open" href="#/recipe/${x.rid}"` : 'span class="open"'}><span class="plate jp">${dish('frozen')}</span><span class="txt"><h3>${esc(nm(x.name))}</h3><p class="meta">${x.eaten ? 'Eaten' : many(x.portions, 'portion') + ' from the freezer'}</p>${x.eaten ? '' : `<span class="flag">${ui('moon')}Take it out the night before</span>`}</span></${x.rid && e.r ? 'a' : 'span'}><span class="side"><button class="add todo" data-do="eaten" data-uid="${uid}" data-k="e-${uid}" aria-pressed="${!!x.eaten}" aria-label="Eaten: ${esc(x.name)}">${ui('check')}</button>${iconBtn('coldmenu', 'dots', 'Options for ' + x.name, { uid })}</span></li>`; }
+      if (e.d) { const x = e.d; return `<li class="meal ${x.eaten ? 'done' : ''}"><${x.rid && e.r ? `a class="open" href="#/recipe/${x.rid}"` : 'span class="open"'}><span class="plate jp">${dish('frozen')}</span><span class="txt"><h3>${esc(nm(x.name))}</h3><p class="meta">${x.eaten ? 'Eaten' : many(x.portions, 'portion') + ' from the freezer'}</p>${x.eaten ? '' : `<span class="flag">${ui('moon')}Take it out the night before</span>`}</span></${x.rid && e.r ? 'a' : 'span'}><span class="side"><button class="add todo" data-do="eaten" data-uid="${esc(uid)}" data-k="e-${esc(uid)}" aria-pressed="${!!x.eaten}" aria-label="Eaten: ${esc(x.name)}">${ui('check')}</button>${iconBtn('coldmenu', 'dots', 'Options for ' + x.name, { uid })}</span></li>`; }
       const { m, r } = e;
       if (!r) return `<li class="meal"><span class="open"><span class="plate none">${dish('bowl')}</span><span class="txt"><h3>${e.name}</h3></span></span><span class="side">${iconBtn('mealmenu', 'dots', 'Options', { uid })}</span></li>`;
       const slow = isSlow(m, r);
-      return `<li class="meal ours ${m.cooked ? 'done' : ''}"><a class="open" href="#/recipe/${r.id}">${plate(r)}<span class="txt"><h3>${esc(nm(r.name))}</h3><p class="meta">${m.cooked ? 'Cooked' : (r.slowOnly ? D.time(r.mins) + ' hands-on · ' : slow ? '' : D.time(r.mins) + ' · ') + many(m.portions, 'portion').replace(' ', '\u00a0') + (m.freeze ? ' + ' + m.freeze + '\u00a0to\u00a0freeze' : '')}${!m.cooked && r.kcal ? ' · ' + calText(r) : ''}</p>${m.cooked ? '' : (r.ahead ? `<span class="flag warn">${ui('moon')}${D.aheadText(r)}</span>` : '') + (slow ? `<span class="flag">${ui('slow')}${D.slowText(r, s.settings.dinner)}</span>` : '')}</span></a><span class="side"><button class="add todo" data-do="cooked" data-uid="${uid}" data-id="${r.id}" data-k="c-${uid}" aria-pressed="${!!m.cooked}" aria-label="Cooked: ${esc(r.name)}">${ui('check')}</button>${iconBtn('mealmenu', 'dots', 'Options for ' + r.name, { uid })}</span></li>`;
+      return `<li class="meal ours ${m.cooked ? 'done' : ''}"><a class="open" href="#/recipe/${r.id}">${plate(r)}<span class="txt"><h3>${esc(nm(r.name))}</h3><p class="meta">${m.cooked ? 'Cooked' : (r.slowOnly ? D.time(r.mins) + ' hands-on · ' : slow ? '' : D.time(r.mins) + ' · ') + many(m.portions, 'portion').replace(' ', '\u00a0') + (m.freeze ? ' + ' + m.freeze + '\u00a0to\u00a0freeze' : '')}${!m.cooked && r.kcal ? ' · ' + calText(r) : ''}</p>${m.cooked ? '' : (r.ahead ? `<span class="flag warn">${ui('moon')}${D.aheadText(r)}</span>` : '') + (slow ? `<span class="flag">${ui('slow')}${D.slowText(r, s.settings.dinner)}</span>` : '')}</span></a><span class="side"><button class="add todo" data-do="cooked" data-uid="${esc(uid)}" data-id="${r.id}" data-k="c-${esc(uid)}" aria-pressed="${!!m.cooked}" aria-label="Cooked: ${esc(r.name)}">${ui('check')}</button>${iconBtn('mealmenu', 'dots', 'Options for ' + r.name, { uid })}</span></li>`;
     };
     let body; const all = P.entries(p);
     if (p.days) {
@@ -246,7 +246,7 @@
     let html = '', aisle = '';
     for (const x of l.buy) { if (x.ing.aisle !== aisle) { html += (aisle ? '</ul>' : '') + `<h2 class="aisle">${D.AISLES[x.ing.aisle]}</h2><ul class="items">`; aisle = x.ing.aisle; } html += buy(x); }
     if (aisle) html += '</ul>';
-    const extra = man.length ? `<h2 class="aisle">Also</h2><ul class="items">${man.map(m => `<li><button class="tick" role="checkbox" aria-checked="${!!m.done}" data-do="mtick" data-id="${m.id}" data-k="m-${m.id}"><span class="box">${ui('check')}</span><span class="t"><b>${esc(m.text)}</b></span></button>${iconBtn('mdel', 'x', 'Remove ' + m.text, { id: m.id })}</li>`).join('')}</ul>` : '';
+    const extra = man.length ? `<h2 class="aisle">Also</h2><ul class="items">${man.map(m => `<li><button class="tick" role="checkbox" aria-checked="${!!m.done}" data-do="mtick" data-id="${esc(m.id)}" data-k="m-${esc(m.id)}"><span class="box">${ui('check')}</span><span class="t"><b>${esc(m.text)}</b></span></button>${iconBtn('mdel', 'x', 'Remove ' + m.text, { id: m.id })}</li>`).join('')}</ul>` : '';
     const total = l.buy.length + man.length, ticked = l.buy.filter(x => shop.ticks[x.id]).length + man.filter(m => m.done).length;
     const plain = (x, label) => `<li><div class="plain"><b>${esc(x.ing.name)}</b><small>${x.note ? esc(x.note) : 'You need ' + esc(D.baseText(x.need, x.ing)) + ' for ' + uses(x)}</small></div>${act('isout', label, '', { id: x.id })}</li>`;
     const check = l.check.length ? `<section class="gap"><h2>Check you have</h2><p class="soft small">These should be in the cupboard.</p><ul class="items gap-s">${l.check.map(x => plain(x, x.said ? 'Buy it' : 'We’re out')).join('')}</ul></section>` : '';
@@ -313,8 +313,8 @@
   /* ---------- More ---------- */
   screens.more = sub => sub === 'history' ? history_() : sub === 'settings' ? settings() : sub === 'photos' ? credits() : (() => {
     const s = S(), link = (h, t, d) => `<a href="${h}"><span style="flex:1">${t}<small>${d}</small></span>${ui('next')}</a>`;
-    return { title: 'More', nav: 'more', html: head('More') + `<div class="opts">${link('#/more/history', 'What we’ve cooked', s.history.length ? many(s.history.length, 'meal') + ' so far' : 'Nothing yet')}${link('#/edit/new', 'Add our own recipe', s.own.length ? many(s.own.length, 'recipe') + ' of yours so far' : 'Type it in however you like')}${link('#/more/settings', 'Settings', 'Portions, dinner time, staples')}</div>
-      ${photoBox()}<section class="gap"><h2>Backup</h2><p class="soft gap-s">Everything is kept on this phone only. Save a copy now and then, or to move to another phone.</p><div class="wrap gap-s">${act('backup', 'Save a backup', '')}<label class="btn line" style="cursor:pointer">Restore a backup<input type="file" accept=".json,application/json" data-restore class="sr"></label></div>${s.changed ? `<p class="hint">Last change ${P.ago(s.changed.slice(0, 10) && P.dayKey(s.changed))}.</p>` : ''}</section>${D.recipes.some(r => r.kcal) ? '<section class="gap"><h2>Calories</h2><p class="soft gap-s">Worked out from the ingredients, so a guide only. Brands, trimming and serving size all change them.</p></section>' : ''}` };
+    return { title: 'More', nav: 'more', html: head('More') + `<div class="opts">${link('#/more/history', 'What we’ve cooked', s.history.length ? many(s.history.length, 'meal') + ' so far' : 'Nothing yet')}${link('#/edit/new', 'Add our own recipe', s.own.length ? many(s.own.length, 'recipe') + ' of yours so far' : 'Type it in however you like')}${link('#/more/settings', 'Settings', Sync.problem() ? 'Sync needs a look' : 'Portions, dinner time, staples, sync')}</div>
+      ${photoBox()}<section class="gap"><h2>Backup</h2><p class="soft gap-s">${Sync.linked() ? 'Kept on this phone and in your shared file. Save a copy now and then too.' : 'Everything is kept on this phone only. Save a copy now and then, or to move to another phone.'}</p><div class="wrap gap-s">${act('backup', 'Save a backup', '')}<label class="btn line" style="cursor:pointer">Restore a backup<input type="file" accept=".json,application/json" data-restore class="sr"></label></div>${s.changed ? `<p class="hint">Last change ${P.ago(s.changed.slice(0, 10) && P.dayKey(s.changed))}.</p>` : ''}</section>${D.recipes.some(r => r.kcal) ? '<section class="gap"><h2>Calories</h2><p class="soft gap-s">Worked out from the ingredients, so a guide only. Brands, trimming and serving size all change them.</p></section>' : ''}` };
   })();
   const licence = p => { const l = D.licenceLink(p.licence); return l ? `<a href="${l}" target="_blank" rel="noopener noreferrer">${esc(p.licence)}</a>` : esc(p.licence); };
   const mb = n => n < 1e6 ? 'under 1 MB' : 'about ' + Math.round(n / 1e6) + ' MB';
@@ -341,8 +341,49 @@
       <div class="two"><label class="f"><span>Dinner time</span><input type="time" data-set="dinner" value="${esc(t.dinner)}"></label><label class="f"><span>Week starts</span><select data-set="weekStart">${[1, 2, 3, 4, 5, 6, 0].map(i => `<option value="${i}" ${t.weekStart === i ? 'selected' : ''}>${WD[i]}</option>`).join('')}</select></label></div>
       <h2 class="gap">Shopping</h2><label class="f"><span>Remember leftovers for</span><select data-set="leftoverDays">${[[7, '1 week'], [14, '2 weeks'], [21, '3 weeks'], [31, '1 month']].map(([v, x]) => `<option value="${v}" ${t.leftoverDays === v ? 'selected' : ''}>${x}</option>`).join('')}</select><small>After that, things go back on the list.</small></label>
       <div class="f"><span class="lab">Staples we always have</span><div class="wrap">${st.map(i => `<button class="chip" data-do="unstaple" data-id="${i.id}" aria-label="Remove ${esc(i.name)} from staples">${esc(i.name)}${ui('x')}</button>`).join('')}</div><form class="addrow gap-s" data-form="staple"><label style="flex:1"><span class="sr">Add a staple</span><input name="t" list="ings" placeholder="Add a staple" autocomplete="off"></label><button class="btn">Add</button></form><datalist id="ings">${Object.values(D.ingredients).filter(i => !i.loose).map(i => `<option value="${esc(i.name)}">`).join('')}</datalist></div>
-      <h2 class="gap">Look</h2><div class="seg gap-s" role="group" aria-label="Look">${[['auto', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']].map(([v, x]) => `<button data-do="theme" data-val="${v}" data-k="th-${v}" aria-pressed="${t.theme === v}">${x}</button>`).join('')}</div>` };
+      <h2 class="gap">Look</h2><div class="seg gap-s" role="group" aria-label="Look">${[['auto', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']].map(([v, x]) => `<button data-do="theme" data-val="${v}" data-k="th-${v}" aria-pressed="${t.theme === v}">${x}</button>`).join('')}</div>
+      <h2 class="gap">Sync</h2>${syncBox()}` };
   }
+
+  /* ---------- Sync ---------- */
+  function syncBox() {
+    const back = Sync.copyAt() ? `<button class="link" data-do="syncback">Go back to before linking</button>` : '';
+    if (!Sync.linked()) return `<p class="soft small gap-s">Share one plan between phones, using a file in your own Google Drive. You make the link once, then enter it on each phone.</p><form data-form="sync" novalidate><label class="f"><span>Sync link</span><input name="t" type="url" inputmode="url" data-k="synclink" placeholder="https://script.google.com/…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><small>Anyone with this link can see and change what you share, so keep it private.</small></label><p class="syncmsg" id="syncmsg" role="status"></p><button class="btn full">Link</button></form>${back}`;
+    return `<p class="gap-s" id="syncsay" role="status">${syncText()}</p><div class="wrap gap-s"><button class="btn" data-do="syncnow" data-k="syncnow" id="syncnow" ${Sync.working() ? 'disabled' : ''}>Sync now</button>${act('synccopy', 'Copy link', 'line')}${act('syncoff', 'Unlink', 'line')}</div><p class="soft small gap-s">Plans, shopping, freezer, recipes and ratings are shared. A plan you’re still making and the look stay on this phone.</p>${back}`;
+  }
+  function syncText() {
+    const at = Sync.lastSynced(), min = Math.floor((Date.now() - at) / 60000), day = P.dayKey(at), when = !at ? '' : min < 1 ? 'just now' : min < 60 ? min + ' min ago' : day === P.dayKey() ? 'at ' + new Date(at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) : P.ago(day);
+    return (Sync.problem() ? `<b class="bad">${esc(Sync.problem())}</b> ` : '') + (Sync.working() ? 'Syncing…' : at ? 'Last synced ' + when + '.' : 'Not synced yet.');
+  }
+  Sync.onstatus = () => { const e = $('#syncsay'); if (e) { const t = syncText(); if (e.innerHTML !== t) e.innerHTML = t; $('#syncnow').disabled = Sync.working(); } };
+  let found = null;          // the link being entered, and what is in its file
+  function linkUp(how) {
+    const f = found; found = null; close(); if (!f) return;
+    if (!Sync.begin(f.url, f.got, how)) return sheet('That didn’t work', '<p>This phone doesn’t have room for the shared data. Nothing was changed.</p>');
+    render(); toast(how === 'share' ? 'Linked. This phone’s data is now shared.' : how === 'combine' ? 'Linked, with both combined' : 'Linked, using the shared data');
+  }
+
+  // Someone is in the middle of something, so changes from the other phone wait
+  let pressing = false, keyed = 0;
+  Sync.busy = () => {
+    if (dlg.open || pressing || /^#\/edit/.test(location.hash)) return true;
+    const a = document.activeElement; if (!a || !main.contains(a) || !a.matches('textarea, select, input')) return false;
+    return !((a.id === 'q' || (a.value === '' && a.tagName === 'INPUT')) && Date.now() - keyed > 8000);
+  };
+  // Changes from the other phone: redraw with the same thing at the top of the screen, and anything half-typed kept
+  Sync.onjoin = own => {
+    if (own) D.load(S().own);
+    for (const id in viewing) if (shownHash !== '#/recipe/' + id) delete viewing[id];
+    Photos.week(S());
+    const typedIn = {}, boxes = () => main.querySelectorAll('form input:not([type=hidden]):not([type=file]), form textarea'), name = i => i.form.dataset.form + '/' + i.name;
+    boxes().forEach(i => { typedIn[name(i)] = i.value; });
+    const things = () => [...main.querySelectorAll('[data-k], .meal a.open')], tag = e => e.dataset.k || e.getAttribute('href'), a = document.activeElement, caret = a && a.id === 'q' ? a.selectionStart : null;
+    const mark = scrollY > 40 && things().map(e => [tag(e), e.getBoundingClientRect().top]).filter(x => x[1] >= 0 && x[1] < innerHeight);
+    render();
+    boxes().forEach(i => { if (typedIn[name(i)]) i.value = typedIn[name(i)]; });
+    if (caret !== null && $('#q')) $('#q').setSelectionRange(caret, caret);
+    if (mark) { const now = new Map(things().map(e => [tag(e), e])), m = mark.find(x => now.has(x[0])); if (m) { const by = now.get(m[0]).getBoundingClientRect().top - m[1]; if (Math.abs(by) > 1) scrollBy(0, by); } }
+  };
 
   /* ---------- Own recipes ---------- */
   const typed = (list) => list.map(it => { const i = D.ingredient(it.id); return it.raw ? (it.raw === true ? '' : it.raw + ' ') + i.name : it.amount + (it.unit ? ' ' + it.unit : '') + ' ' + i.name.replace(/\s*\(.*\)/, '') + (it.note ? ' (' + it.note + ')' : ''); }).join('\n');
@@ -382,7 +423,7 @@
   const applyTheme = () => { const t = S().settings.theme, dark = t === 'dark' || (t === 'auto' && theme.matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light'; $('meta[name=theme-color]').content = dark ? '#0e1713' : '#e9efe9'; };
   function render() {
     const hash = location.hash || '#/', [name, arg] = hash.slice(2).split('/').map(decodeURIComponent), changed = hash !== shownHash, k = !changed && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.k;
-    const rows = changed ? {} : { row1: ($('#row1') || {}).scrollLeft, row2: ($('#row2') || {}).scrollLeft }, open = changed ? [] : [...main.querySelectorAll('details')].map(d => d.open), y = scrollY;
+    const rows = changed ? {} : { row1: ($('#row1') || {}).scrollLeft, row2: ($('#row2') || {}).scrollLeft }, open = changed ? [] : [...main.querySelectorAll('details[open] > summary')].map(d => d.textContent), y = scrollY;
     if (changed && /^#\/(plan\/[23]|swap|add|meals|shop|more|freezer|$)/.test(hash)) from = hash;
     if (name === 'plan' && S().draft && S().draft.step !== +arg && +arg) up_quiet(s => { s.draft.step = +arg; });
     ctx = null;
@@ -395,7 +436,7 @@
     if (changed) { shownHash = hash; scrollTo(0, scrolls[hash] && navBack ? scrolls[hash] : 0); if (!first) main.focus({ preventScroll: true }); navBack = false; }
     else {
       for (const r in rows) if ($('#' + r) && rows[r]) $('#' + r).scrollLeft = rows[r];
-      main.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
+      main.querySelectorAll('details').forEach(d => { if (open.includes(d.firstElementChild.textContent)) d.open = true; });
       if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
       if (k) { const e = document.querySelector(`[data-k="${CSS.escape(k)}"]`); if (e) e.focus({ preventScroll: true }); }
     }
@@ -411,7 +452,11 @@
   dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
   let toastTimer, toastUndo, toastAt = 0;
   function toast(text, undo, label) { const t = $('#toast'); toastUndo = undo; toastAt = performance.now(); t.innerHTML = `<span role="status">${esc(text)}</span>${undo ? `<button data-do="undo">${label || 'Undo'}</button>` : ''}`; t.className = 'on' + ($('#foot').hidden ? '' : ' high'); clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, undo ? 6500 : 3200); }
-  const undoable = (text, fn) => { const snap = clone(S()); up(fn); toast(text, () => Store.restore(snap)); };
+  const undoable = (text, fn) => {
+    const snap = clone(S()), at = Sync.joined; up(fn); const after = Sync.linked() && clone(S());
+    // If the other phone's changes have come in since, take back only what this tap did
+    toast(text, () => Store.restore(after && Sync.joined !== at ? Merge.undo(snap, after, S()) : snap));
+  };
   const opt = (name, text, small, data, lead) => `<button data-do="${name}" ${attrs(data)}>${lead || ''}<span>${text}${small ? `<small>${small}</small>` : ''}</span></button>`;
 
   /* ---------- Taps ---------- */
@@ -449,7 +494,7 @@
     restart() { up(s => { s.draft = null; }); },
     quitplan() { location.hash = '#/'; toast('Saved. Carry on whenever you like.'); },
     night(d) { up(s => { s.draft[d.key] = Math.max(0, Math.min(7, s.draft[d.key] + +d.by)); if (s.draft.useDays) s.draft.days = P.arrange(s.draft, s.settings.weekStart); }); },
-    quickcooked(d) { up(s => setIn(s.plan, d.uid, m => { m.cooked = P.logCooked(s, { rid: m.rid, portions: m.portions, frozen: m.freeze }).id; })); toast('Ticked off'); },
+    quickcooked(d) { up(s => setIn(s.plan, d.uid, m => { m.cooked = P.logCooked(s, { uid: m.uid, rid: m.rid, portions: m.portions, frozen: m.freeze }).id; })); toast('Ticked off'); },
     pick(d) { pickMeal(d.id); },
     pickhere(d) { if (pickMeal(d.id)) { navBack = true; history.back(); } },
     fillrest() { up(s => { while (s.draft.meals.length < s.draft.nights) { const x = s.draft.meals.length ? P.rank(s.draft.meals, s).find(y => !y.held) : { r: P.browseOrder(D.recipes, s)[0] }; if (!x) break; s.draft.meals.push(newMeal(x.r)); } }); scrollTo(0, 0); toast('Filled in. Tap one to take it out.'); },
@@ -460,7 +505,7 @@
     method(d) { const s = S(), p = d.uid && eitherPlan(s, d.uid); if (p) up(() => setIn(p, d.uid, m => { m.slow = !!d.slow; })); else { viewing[d.id].slow = !!d.slow; render(); } },
     choosecold(d) {
       const s = S(), p = daysOf(s), cur = p.defrosts.find(x => x.uid === d.uid), l = s.stash.filter(i => free(s, i, cur) > 0).sort((a, b) => a.date < b.date ? -1 : 1);
-      sheet('From the freezer', (l.length ? `<div class="opts">${l.map(i => opt('setcold', esc(i.name), many(free(s, i, cur), 'portion') + ', frozen ' + P.ago(i.date), { uid: d.uid, stash: i.id }, plate(R(i.rid), R(i.rid) ? '' : 'frozen', 1))).join('')}</div>` : '') + `<form data-form="coldname" data-uid="${d.uid}"><label class="f"><span>${l.length ? 'Or something else in there' : 'What’s in there?'}</span><input name="t" list="frz" autocomplete="off" placeholder="Bolognese, soup, curry"><small>Froze it before using the app? Type its name.</small></label><datalist id="frz">${D.recipes.filter(r => D.has(r, 'z')).map(r => `<option value="${esc(r.name)}">`).join('')}</datalist><div class="dactions"><button class="btn go">Use this</button></div></form>`);
+      sheet('From the freezer', (l.length ? `<div class="opts">${l.map(i => opt('setcold', esc(i.name), many(free(s, i, cur), 'portion') + ', frozen ' + P.ago(i.date), { uid: d.uid, stash: i.id }, plate(R(i.rid), R(i.rid) ? '' : 'frozen', 1))).join('')}</div>` : '') + `<form data-form="coldname" data-uid="${esc(d.uid)}"><label class="f"><span>${l.length ? 'Or something else in there' : 'What’s in there?'}</span><input name="t" list="frz" autocomplete="off" placeholder="Bolognese, soup, curry"><small>Froze it before using the app? Type its name.</small></label><datalist id="frz">${D.recipes.filter(r => D.has(r, 'z')).map(r => `<option value="${esc(r.name)}">`).join('')}</datalist><div class="dactions"><button class="btn go">Use this</button></div></form>`);
     },
     setcold(d) { up(s => { const p = daysOf(s); setIn(p, d.uid, x => { const it = s.stash.find(i => i.id === d.stash); if (it) { delete x.eaten; const others = p.defrosts.filter(y => y !== x && y.stashId === it.id && !y.eaten).reduce((a, y) => a + y.portions, 0); x.stashId = it.id; x.rid = it.rid || null; x.name = it.name; x.portions = Math.min(eaters(), Math.max(1, it.portions - others)); } }); }); close(); },
     usedays(d) { up(s => { s.draft.useDays = !!d.val; if (d.val && !s.draft.days) s.draft.days = P.arrange(s.draft, s.settings.weekStart); }); },
@@ -486,7 +531,7 @@
     cookfreeze(d) { cookedForm.notes = $('#cnote').value; cookedForm.frozen = Math.max(0, cookedForm.frozen + +d.by); cookedSheet(); },
     savecooked() {
       const c = cookedForm, notes = $('#cnote').value; close();
-      undoable('Nice one. Logged' + (c.frozen ? ', with ' + many(c.frozen, 'portion') + ' in the freezer.' : '.'), s => { const m = c.uid && s.plan.meals.find(x => x.uid === c.uid), h = P.logCooked(s, { rid: c.id, portions: m ? m.portions : s.settings.portions, frozen: c.frozen, rating: c.rating }); if (m) m.cooked = h.id; if (notes || meta(c.id).notes) (s.meta[c.id] || (s.meta[c.id] = {})).notes = notes; });
+      undoable('Nice one. Logged' + (c.frozen ? ', with ' + many(c.frozen, 'portion') + ' in the freezer.' : '.'), s => { const m = c.uid && s.plan.meals.find(x => x.uid === c.uid), h = P.logCooked(s, { uid: m && m.uid, rid: c.id, portions: m ? m.portions : s.settings.portions, frozen: c.frozen, rating: c.rating }); if (m) m.cooked = h.id; if (notes || meta(c.id).notes) (s.meta[c.id] || (s.meta[c.id] = {})).notes = notes; });
     },
     uncook(d) { close(); undoable('Back on the plan', s => setIn(s.plan, d.uid, m => { P.undoCooked(s, m.cooked); m.cooked = null; })); },
     rate(d) { const n = +d.n; if (d.sheet) { cookedForm.notes = $('#cnote').value; cookedForm.rating = cookedForm.rating === n ? 0 : n; return cookedSheet(); } up(s => { const m = s.meta[d.id] || (s.meta[d.id] = {}); m.rating = m.rating === n ? 0 : n; }); },
@@ -530,11 +575,32 @@
       toast(!r.failed ? 'All photos are saved' : r.stop === 'full' ? 'This phone ran out of space. The rest will show when you’re online.' : `${many(r.failed, 'photo')} didn’t save. Try again later.`);
       if (/^#\/more$/.test(shownHash)) render();
     },
+    // sync
+    syncnow() { Sync.now(); },
+    async synccopy() { try { await navigator.clipboard.writeText(Sync.link()); toast('Link copied. Only give it to people you share with.'); } catch (e) { sheet('Sync link', `<label class="f"><span>Only give it to people you share with</span><textarea readonly style="min-height:110px">${esc(Sync.link())}</textarea></label>`); } },
+    syncoff() { sheet('Unlink this phone?', `<p>Everything stays on this phone, but changes won’t be shared any more. Other phones stay linked.</p><div class="dactions">${act('close', 'Cancel', '')}${act('syncoffnow', 'Unlink', 'go')}</div>`); },
+    syncoffnow() { close(); Sync.unlink(); render(); toast('Unlinked'); },
+    syncback() { sheet('Go back to before linking?', `<p>This phone ${Sync.linked() ? 'is unlinked and ' : ''}goes back to how it was before you linked it ${P.ago(P.dayKey(Sync.copyAt()))}. Anything done since is lost from this phone. The shared file isn’t touched.</p><div class="dactions">${act('close', 'Cancel', '')}${act('syncbacknow', 'Go back', 'go')}</div>`); },
+    syncbacknow() { close(); if (Sync.goBack()) { D.load(S().own); render(); toast('Back to how it was'); } },
+    synccombine() { linkUp('combine'); }, synctheirs() { linkUp('theirs'); },
     updatenow() { if (waiting) waiting.postMessage('update'); }
   };
   const FORMS = {
     manual(f) { const t = f.t.value.trim(); if (t) up(s => { s.manual.push({ id: Store.id(), text: t.slice(0, 120), done: false }); }); },
     staple(f) { const i = D.findIngredient(f.t.value); if (!i) return toast('We don’t know that one'); up(s => { s.settings.staples[i.id] = true; }); },
+    async sync(f) {
+      const url = f.t.value.trim(), b = f.querySelector('button'), say = t => { const e = $('#syncmsg'); if (e) e.textContent = t; };
+      if (b.disabled) return;
+      if (!Sync.goodLink(url)) { f.t.focus(); return say(url ? 'That’s not a sync link. It starts with https://script.google.com/macros/s/ and ends with /exec.' : 'Paste your sync link first.'); }
+      f.t.blur(); b.disabled = true; say('Checking the link…');
+      let got; try { got = await Sync.check(url); } catch (e) { b.disabled = false; return say(e.code ? e.message : Sync.SAY.drive); }
+      if (!f.isConnected) return;                // they have gone to another screen
+      if (!Sync.keepCopy()) DO.backup();         // no room to keep a copy on the phone, so save one as a file
+      found = { url, got }; b.disabled = false; say('');
+      if (got.empty) return linkUp('share');
+      const s = Merge.toState(got.doc.cells, Store.fresh()), last = Merge.timeOf(Merge.latest(got.doc));
+      sheet('There’s shared data already', `<p>${[s.plan && 'A plan for ' + many(s.plan.meals.length, 'meal'), s.history.length && many(s.history.length, 'cooked meal'), last && 'last changed ' + P.ago(P.dayKey(last))].filter(Boolean).join(', ')}. We’ve kept a copy of what’s on this phone in case you want to go back.</p><div class="opts gap-s">${opt('synccombine', 'Combine both', 'Keeps what’s on each. Where they clash, like the week’s plan or a rating, the shared one wins.', {}, ui('plus'))}${opt('synctheirs', 'Use the shared data instead', 'Replaces what’s on this phone', {}, ui('swap'))}${opt('close', 'Don’t link yet', '', {}, ui('x'))}</div>`);
+    },
     coldname(f) { const t = f.t.value.trim(); if (!t) return f.t.focus(); const r = D.byId[D.slug(t)]; up(s => setIn(daysOf(s), f.dataset.uid, x => { x.stashId = null; x.rid = r ? r.id : null; x.name = r ? r.name : t; x.portions = eaters(); delete x.eaten; })); close(); },
     stash(f) { const t = f.t.value.trim(); if (!t) return f.t.focus(); const r = D.byId[D.slug(t)]; up(s => { s.stash.push({ id: Store.id(), rid: r ? r.id : null, name: r ? r.name : t, portions: Math.max(1, Math.round(+f.n.value) || 1), date: /^\d{4}-\d\d-\d\d$/.test(f.d.value) ? f.d.value : P.dayKey() }); }); close(); },
     own(f) {
@@ -554,7 +620,7 @@
   document.addEventListener('submit', e => { const f = e.target; if (FORMS[f.dataset.form]) { e.preventDefault(); FORMS[f.dataset.form](f); } });
   let typing;
   document.addEventListener('input', e => {
-    const t = e.target;
+    const t = e.target; keyed = Date.now();
     if (t.id === 'q' && ctx) { const f = getFind(ctx.key); f.q = t.value; f.limit = 40; $('#clearq').hidden = !t.value; clearTimeout(typing); typing = setTimeout(refresh, 90); }
     if (t.dataset.read) { clearTimeout(typing); typing = setTimeout(() => { const f = t.form; $('#read').innerHTML = readout(f.main.value, f.fresh.value); }, 250); }
     if (t.dataset.note) up_quiet(s => { (s.meta[t.dataset.note] || (s.meta[t.dataset.note] = {})).notes = t.value; });
@@ -564,7 +630,7 @@
     if (t.dataset.set) { if (t.value) up(s => { s.settings[t.dataset.set] = t.dataset.set === 'dinner' ? t.value : +t.value; }); }
     if ('ownphoto' in t.dataset && t.files[0]) Photos.shrink(t.files[0]).then(setOwnPic, err => toast(err.message));
     if ('restore' in t.dataset && t.files[0]) t.files[0].text().then(text => {
-      try { const doc = Store.readBackup(text); sheet('Restore this backup?', `<p>It has ${many(doc.history.length, 'cooked meal')} and was last changed ${doc.changed ? P.ago(P.dayKey(doc.changed)) : 'some time ago'}. It replaces everything on this phone.</p><div class="dactions">${act('close', 'Cancel', '')}${act('dorestore', 'Restore', 'go')}</div>`, () => {
+      try { const doc = Store.readBackup(text); sheet('Restore this backup?', `<p>It has ${many(doc.history.length, 'cooked meal')} and was last changed ${doc.changed ? P.ago(P.dayKey(doc.changed)) : 'some time ago'}. It replaces everything on this phone${Sync.linked() ? ', and on every phone linked to the same shared file' : ''}.</p><div class="dactions">${act('close', 'Cancel', '')}${act('dorestore', 'Restore', 'go')}</div>`, () => {
         let said = 'Restored';
         if (doc.own.some(o => o.photo) && !Store.tryUpdate(cur => { for (const k in cur) delete cur[k]; Object.assign(cur, clone(doc)); })) { doc.own.forEach(o => { o.photo = ''; }); said = 'Restored, but this phone has no room for your own photos'; }
         Store.restore(doc); D.load(S().own); render(); if (!Store.failed) toast(said);
@@ -576,7 +642,10 @@
   // load and error don't bubble, so listen on the way down
   document.addEventListener('load', e => { const i = e.target; if (i.className === 'snap') { const s = i.getAttribute('src'); if (!shown.has(s)) { shown.add(s); Photos.seen(s); } } }, true);
   document.addEventListener('error', e => { const i = e.target; if (i.className !== 'snap') return; const h = i.closest('.hero'); if (h) h.classList.remove('photo'); Draw.fail(i.getAttribute('src')); i.remove(); }, true);
-  addEventListener('hashchange', () => { close(); render(); });
+  addEventListener('hashchange', () => { close(); render(); Sync.poke(); });
+  addEventListener('pointerdown', () => { pressing = true; }, true);
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressing = false; Sync.poke(); }, 350), true);
+  document.addEventListener('focusout', () => setTimeout(Sync.poke, 50)); dlg.addEventListener('close', () => { if (found && !dlg.open) { found = null; Sync.dropCopy(); } Sync.poke(); });
   addEventListener('popstate', () => { navBack = true; });
   let st; addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { if (shownHash === (location.hash || '#/')) scrolls[shownHash] = scrollY; }, 80); }, { passive: true });
 
@@ -592,6 +661,7 @@
     render();
     Photos.week(S()); Store.subscribe(Photos.week); addEventListener('online', () => Photos.week(S())); setTimeout(Photos.tidy, 4000);
     if (S().plan) Store.persist();
+    Sync.start();
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       let asked = false;
       const offer = w => { waiting = w; $('#update').className = 'on'; };

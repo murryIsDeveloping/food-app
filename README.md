@@ -2,7 +2,7 @@
 
 Plan the week's dinners and get one short shopping list. Pick a few meals you fancy and it finds others that share the same groceries, scales the amounts, keeps track of the freezer and remembers what should be left in the cupboard.
 
-Plain HTML, CSS and JavaScript. Nothing to install or build, no accounts, no outside requests. Works offline once installed.
+Plain HTML, CSS and JavaScript. Nothing to install or build. No accounts and no outside requests, unless you choose to sync. Works offline once installed.
 
 ## Run it on this computer
 
@@ -26,7 +26,13 @@ Installed phones show "Update ready" next time the app is opened. Saved plans ar
 
 Open it once while online so it can store everything. On iPhone, install it before planning: Safari and the installed app keep separate data.
 
-Everything you save stays on that phone. More, Save a backup writes it to a file; to use a second phone, restore that file there. The two do not stay in step. The storage code is all in `js/store.js` and keeps one versioned JSON document, so a shared file could be added later.
+Everything you save stays on that phone. More, Save a backup writes it to a file.
+
+## Share between phones (optional)
+
+Two phones can stay in step through a file in your own Google Drive: see [SYNC-SETUP.md](SYNC-SETUP.md). `sync/Code.gs` is the script you paste into Google, `js/sync.js` talks to it, and `js/merge.js` joins the two phones' changes item by item. The link is kept only on each phone, outside the saved data and backups. Never put it in this repository.
+
+The saved data is one versioned JSON document in `js/store.js`. If its format ever changes, raise `VERSION` there: phones still on the older app then leave the shared file alone until they update. A new field also needs a cell in `js/merge.js`, or it won't be shared.
 
 ## Recipes
 
@@ -44,5 +50,7 @@ With the server running, open `tests/index.html` under the same address for the 
     powershell -ExecutionPolicy Bypass -File tests/drive.ps1 -Script tests/flow.txt -Out <folder for screenshots>
 
 `flow.txt` is two weeks of use, `extras.txt` the smaller features and desktop. `offline-1.txt`, `offline-2.txt` and `update.txt` check offline use and updates; each says how to run it.
+
+`sync.txt` runs two phones against a stand-in for the Google script. Start `tests/sync-server.ps1` first; it only answers on this computer.
 
 The typeface is Bricolage Grotesque, under the SIL Open Font License (`fonts/OFL.txt`).

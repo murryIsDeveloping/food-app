@@ -1,0 +1,243 @@
+# Two phones sharing one file. Needs tests/sync-server.ps1 running: pass its address with -Sync.
+# "phone B" is a second Chrome with its own saved data.
+size 390 844
+goto 
+js window.NET = () => performance.getEntriesByType('resource').filter(r => r.name.includes('/macros/') || r.name.includes('/once/')).length; localStorage.clear(); ''
+reload
+js fetch('%SYNC%/test/set?s=two', { method: 'POST', body: '{"rev":"","doc":null}' }).then(r => r.status)
+js Store.update(s => { s.manual.push({ id: 'm1', text: 'Milk', done: false }); s.meta['butter-chicken'] = { love: true, rating: 4 }; s.stash.push({ id: 'f1', rid: 'spaghetti-bolognese', name: 'Spaghetti Bolognese', portions: 4, date: '2026-12-01' }); s.plan = { id: 'p1', created: P.dayKey(), nights: 2, out: 1, meals: [{ uid: 'a', rid: 'spaghetti-bolognese', portions: 5, freeze: 0 }, { uid: 'b', rid: 'butter-chicken', portions: 5, freeze: 0 }], defrosts: [], days: null, shop: Store.emptyShop() }; }) && 'planned'
+wait 2600
+say With no link nothing is asked and nothing is stored
+expect performance.getEntriesByType('resource').every(r => new URL(r.name).origin === location.origin || r.name.includes('/test/'))
+expect Object.keys(localStorage).join() === Store.KEY
+goto #/more/settings
+click css:[data-form=sync] input
+type https://example.com/macros/s/nope/exec
+click Link
+expect /not a sync link/.test(document.querySelector('#syncmsg').textContent) && !Sync.linked()
+js document.querySelector('[data-form=sync]').scrollIntoView({ block: 'center' }); ''
+shot s1-link-error
+js document.querySelector('[data-form=sync] input').value = ''; ''
+click css:[data-form=sync] input
+type %SYNC%/macros/s/two/exec
+click Link
+wait 1500
+expect Sync.linked() && !document.querySelector('dialog').open && /Last synced just now/.test(document.querySelector('#syncsay').textContent)
+js document.querySelector('#syncsay').scrollIntoView({ block: 'center' }); ''
+wait 3000
+shot s2-linked
+dark on
+shot s2-linked-dark
+dark off
+expect fetch('%SYNC%/test/get?s=two').then(r => r.json()).then(j => j.rev !== '' && j.doc.app === 'dinner-sorted' && j.doc.cells['item/m1'][1] === 'Milk')
+
+say The second phone has data of its own
+phone B
+size 390 844
+goto 
+js Store.update(s => { s.manual.push({ id: 'm2', text: 'Tea', done: false }); s.meta['butter-chicken'] = { rating: 1 }; s.meta['pea-and-ham-soup'] = { love: true }; s.settings.theme = 'light'; s.own.push({ id: 'own-pie-1234', name: 'Our pie', main: '800g beef mince', fresh: '', steps: 'Bake', cuisine: 'au', type: 'bake', protein: 'beef', serves: '4', mins: '40', tags: '' }); }) && ''
+js D.load(Store.state.own); ''
+goto #/more/settings
+click css:[data-form=sync] input
+type %SYNC%/macros/s/two/exec
+click Link
+wait 1200
+expect document.querySelector('dialog').open && /already/.test(document.querySelector('#dt').textContent) && !Sync.linked()
+shot s3-ask
+js document.documentElement.dataset.theme = 'dark'; ''
+shot s3-ask-dark
+js document.documentElement.dataset.theme = 'light'; ''
+expect JSON.parse(localStorage.getItem(Sync.COPY)).state.manual[0].text === 'Tea'
+click Combine both
+wait 1800
+expect Store.state.manual.map(m => m.text).sort().join() === 'Milk,Tea' && Store.state.meta['butter-chicken'].rating === 4 && Store.state.meta['pea-and-ham-soup'].love && Store.state.plan.id === 'p1' && Store.state.own.length === 1
+expect !Store.exportText().includes('/macros/') && !Store.exportText().includes('cells')
+goto #/
+expect document.querySelectorAll('.meal').length === 3
+
+say The first phone picks it up on coming back to the app
+phone A
+js document.dispatchEvent(new Event('visibilitychange')); ''
+wait 1500
+expect Store.state.manual.length === 2 && Store.state.own[0].name === 'Our pie' && !!D.byId['own-pie-1234']
+
+say Both change things at the same moment
+goto #/shop
+click css:[data-do=mtick]
+js up_ = Store.update(s => { s.plan.meals[0].portions = 8; s.stash[0].portions--; }); ''
+phone B
+goto #/shop
+js Store.update(s => { s.plan.meals[1].portions = 3; s.stash[0].portions--; s.manual.push({ id: 'm3', text: 'Eggs', done: false }); }); ''
+wait 3200
+js Sync.now().then(() => '')
+phone A
+js Sync.now().then(() => '')
+wait 300
+js window.SHOW = () => JSON.stringify([Store.state.plan.meals.map(m => m.portions), Store.state.stash.map(x => x.portions), Store.state.manual.map(m => m.text + m.done)]); SHOW()
+expect SHOW() === '[[8,3],[2],["Milktrue","Teafalse","Eggsfalse"]]'
+phone B
+js window.SHOW = () => JSON.stringify([Store.state.plan.meals.map(m => m.portions), Store.state.stash.map(x => x.portions), Store.state.manual.map(m => m.text + m.done)]); Sync.now().then(SHOW)
+expect SHOW() === '[[8,3],[2],["Milktrue","Teafalse","Eggsfalse"]]'
+expect fetch('%SYNC%/test/log?s=two').then(r => r.json()).then(l => l.conflicts > 0 && l.options === 0 && Object.keys(l.types).join() === 'text/plain;charset=utf-8')
+
+say Two saves crossing: the slower one joins and tries again
+js fetch('%SYNC%/test/mode?s=two&delay=700').then(() => '')
+js Store.update(s => { s.meta['butter-chicken'].notes = 'From B'; }); Sync.now(); ''
+phone A
+js Store.update(s => { s.meta['butter-chicken'].rating = 5; }); Sync.now(); ''
+wait 200
+js Store.update(s => { s.manual.push({ id: 'm4', text: 'Added mid-sync', done: false }); }); ''
+wait 9000
+js fetch('%SYNC%/test/mode?s=two&delay=0').then(() => Sync.now()).then(() => '')
+expect Store.state.meta['butter-chicken'].notes === 'From B' && Store.state.meta['butter-chicken'].rating === 5
+phone B
+js Sync.now().then(() => '')
+expect Store.state.meta['butter-chicken'].rating === 5 && Store.state.manual.some(m => m.id === 'm4')
+
+say Deleted on one while the other is offline
+phone A
+offline on
+js Store.update(s => { s.manual.find(m => m.id === 'm2').done = true; s.manual.push({ id: 'm5', text: 'Written offline', done: false }); }); ''
+wait 2600
+goto #/more/settings
+expect /offline/.test(document.querySelector('#syncsay').textContent)
+js document.querySelector('#syncsay').scrollIntoView({ block: 'center' }); ''
+shot s4-offline
+dark on
+shot s4-offline-dark
+dark off
+goto #/more
+expect /Sync needs a look/.test(document.querySelector('main').textContent)
+phone B
+js Store.update(s => { s.manual = s.manual.filter(m => m.id !== 'm2'); s.own = []; }); D.load([]); ''
+js Sync.now().then(() => '')
+phone A
+expect Store.state.manual.some(m => m.id === 'm2')
+offline off
+wait 2500
+expect !Store.state.manual.some(m => m.id === 'm2') && Store.state.manual.some(m => m.id === 'm5') && Store.state.own.length === 0 && !D.byId['own-pie-1234']
+phone B
+js Sync.now().then(() => '')
+expect !Store.state.manual.some(m => m.id === 'm2') && Store.state.manual.some(m => m.id === 'm5')
+
+say Changes from the other phone do not interrupt
+goto #/recipe/butter-chicken
+click css:[data-note]
+js (t => t.setSelectionRange(t.value.length, t.value.length))(document.activeElement); ""
+type , and lime
+wait 300
+phone A
+js Store.update(s => { s.meta['butter-chicken'].love = false; s.meta['pea-and-ham-soup'].rating = 2; }); Sync.now().then(() => '')
+phone B
+wait 2500
+js Sync.now().then(() => '')
+expect document.activeElement.dataset.note === 'butter-chicken' && document.activeElement.value === 'From B, and lime' && Store.state.meta['butter-chicken'].love === true
+js document.activeElement.blur(); ''
+wait 1800
+expect Store.state.meta['butter-chicken'].love === false && document.querySelector('.hero [data-do=love]').getAttribute('aria-pressed') === 'false' && Store.state.meta['butter-chicken'].notes === 'From B, and lime'
+goto #/shop
+click css:[data-do=item]
+expect document.querySelector('dialog').open
+phone A
+js Store.update(s => { s.manual.unshift({ id: 'm0', text: 'Butter', done: false }); s.plan.meals.push({ uid: 'c', rid: 'pea-and-ham-soup', portions: 5, freeze: 0 }); }); Sync.now().then(() => '')
+phone B
+js Sync.now().then(() => '')
+expect document.querySelector('dialog').open && !Store.state.manual.some(m => m.id === 'm0')
+key Escape
+wait 1500
+expect !document.querySelector('dialog').open && Store.state.plan.meals.length === 3 && document.querySelector('main').textContent.includes('Butter')
+say Scroll stays on the same thing, half-typed words stay
+js document.querySelector('[name=t]').value = 'half ty'; scrollTo(0, 500); ''
+wait 200
+js window.TOP = (() => { const e = [...document.querySelectorAll('[data-do=tick]')].find(x => x.getBoundingClientRect().top > 0); return [e.dataset.k, Math.round(e.getBoundingClientRect().top)]; })(); TOP.join(' ')
+phone A
+js Store.update(s => { s.plan.meals.push({ uid: 'e', rid: 'green-curry-chicken' in D.byId ? 'green-curry-chicken' : D.recipes.find(r => r.cuisine === 'th').id, portions: 5, freeze: 0 }); }); Sync.now().then(() => '')
+phone B
+js Sync.now().then(() => document.querySelector('[data-k="' + TOP[0] + '"]').getBoundingClientRect().top)
+expect Store.state.plan.meals.length === 4 && Math.abs(document.querySelector('[data-k="' + TOP[0] + '"]').getBoundingClientRect().top - TOP[1]) < 3 && document.querySelector('[name=t]').value === 'half ty'
+
+say Undo after the other phone's change has arrived
+click css:[data-do=mdel]
+phone A
+js Store.update(s => { s.manual.push({ id: 'm6', text: 'Late one', done: false }); }); Sync.now().then(() => '')
+phone B
+js window.GONE = Store.state.manual.length; Sync.now().then(() => Store.state.manual.length - GONE)
+click Undo
+expect Store.state.manual.length === GONE + 2 && Store.state.manual.some(m => m.id === 'm6')
+js Sync.now().then(() => '')
+
+say Trouble: an error, a sign-in page, a newer version, nonsense
+js fetch('%SYNC%/test/mode?s=two&html=1').then(() => Sync.now()).then(() => Sync.problem())
+expect /isn’t answering properly/.test(Sync.problem())
+js fetch('%SYNC%/test/mode?s=two&fail=1').then(() => Sync.now()).then(() => Sync.problem())
+expect /Couldn’t reach/.test(Sync.problem())
+js Sync.now().then(() => Sync.problem() || 'fine again')
+expect Sync.problem() === ''
+js fetch('%SYNC%/test/get?s=two').then(r => r.json()).then(j => { window.GOOD = JSON.stringify(j); j.rev = 'newer'; j.doc.version = 2; window.NEWER = JSON.stringify(j); return fetch('%SYNC%/test/set?s=two', { method: 'POST', body: NEWER }); }).then(() => { window.WAS = SHOW(); return Sync.now(); }).then(() => Sync.problem())
+expect /newer version/.test(Sync.problem()) && SHOW() === WAS
+js Store.update(s => { s.settings.kids = 2; }); Sync.now().then(() => Sync.now()).then(() => '')
+expect fetch('%SYNC%/test/get?s=two').then(r => r.json()).then(j => j.rev === 'newer' && j.doc.version === 2 && j.doc.cells['set/kids'][1] !== 2)
+js fetch('%SYNC%/test/set?s=two', { method: 'POST', body: '{"rev":"bad","doc":{"hello":1}}' }).then(() => Sync.now()).then(() => Sync.problem())
+expect /damaged/.test(Sync.problem()) && SHOW() === WAS
+goto #/more/settings
+js document.querySelector('#syncsay').scrollIntoView({ block: 'center' }); ''
+shot s5-problem
+js (() => { const j = JSON.parse(GOOD); j.rev = 'evil'; const top = '0zzzzzzzz'; j.doc.cells['item/evil'] = ['0muoooooo.000.zz', '<img src=x onerror="window.PWNED=1">']; j.doc.cells['item/x"><b>'] = ['0muoooooo.000.zz', 'no']; return fetch('%SYNC%/test/set?s=two', { method: 'POST', body: JSON.stringify(j) }).then(() => Sync.now()).then(() => Sync.problem()); })()
+goto #/shop
+expect document.querySelector('main').textContent.includes('<img src=x') && !window.PWNED && !document.querySelector('main img[src=x]') && Store.state.settings.kids === 2
+
+say Restoring a backup changes both
+phone A
+js Sync.now().then(() => '')
+goto #/more
+js window.SNAP = Store.exportText(); Store.update(s => { s.manual = []; s.settings.adults = 6; }); Sync.now().then(() => '')
+js (() => { const f = new File([SNAP], 'b.json'), d = new DataTransfer(), i = document.querySelector('[data-restore]'); d.items.add(f); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); })()
+wait 400
+expect /every phone linked/.test(document.querySelector('dialog').textContent)
+shot s6-restore
+click Restore
+js Sync.now().then(() => '')
+phone B
+js Sync.now().then(() => '')
+expect Store.state.settings.adults === 2 && Store.state.manual.length > 3
+
+say Unlink, and go back
+goto #/more/settings
+click Unlink
+shot s7-unlink
+click Unlink
+wait 300
+expect !Sync.linked() && localStorage.getItem(Sync.KEY) === null && Store.state.manual.length > 3 && !!document.querySelector('[data-form=sync]')
+js fetch('%SYNC%/test/log?s=two').then(r => r.json()).then(l => { window.LOG = l.gets + l.posts; return JSON.stringify(l); })
+js Store.update(s => { s.manual.push({ id: 'mine', text: 'Only here', done: false }); }); ''
+wait 2800
+expect fetch('%SYNC%/test/log?s=two').then(r => r.json()).then(l => l.gets + l.posts === LOG)
+click Go back to before linking
+shot s8-back
+click Go back
+expect Store.state.manual.map(m => m.text).join() === 'Tea' && Store.state.own.length === 1 && !!D.byId['own-pie-1234'] && Store.state.plan === null
+phone A
+js Sync.now().then(() => '')
+expect Sync.linked() && !Store.state.manual.some(m => m.id === 'mine') && Store.state.manual.length > 3
+
+say Linking again and taking the shared data instead
+phone B
+wait 3500
+click css:[data-form=sync] input
+type %SYNC%/macros/s/two/exec
+click Link
+wait 1200
+click Use the shared data instead
+wait 1200
+expect Sync.linked() && Store.state.plan.id === 'p1' && !Store.state.manual.some(m => m.id === 'm2') && Store.state.settings.theme === 'light'
+reload
+wait 1500
+expect Sync.linked() && Sync.problem() === ''
+expect caches.keys().then(async ks => { for (const k of ks) for (const r of await (await caches.open(k)).keys()) if (/macros|once/.test(r.url)) return false; return true; })
+js navigator.serviceWorker.ready.then(() => document.querySelector('#update').className || 'no update showing')
+phone A
+js Sync.now().then(() => '')
+js window.CANON = s => { const c = JSON.parse(JSON.stringify(s)); delete c.changed; delete c.draft; delete c.settings.theme; return Merge.canon(c); }; fetch('%SYNC%/test/set?s=canon', { method: 'POST', body: JSON.stringify({ rev: CANON(Store.state), doc: null }) }).then(() => '')
+phone B
+js Sync.now().then(() => '')
+expect fetch('%SYNC%/test/get?s=canon').then(r => r.json()).then(j => { const c = JSON.parse(JSON.stringify(Store.state)); delete c.changed; delete c.draft; delete c.settings.theme; return j.rev === Merge.canon(c); })

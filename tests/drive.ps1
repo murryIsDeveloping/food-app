@@ -1,22 +1,25 @@
 # Drives the app in its own headless Chrome through a script of plain commands (see tests/*.txt).
-#   powershell -ExecutionPolicy Bypass -File tests/drive.ps1 -Script tests/flow.txt -Out <folder> [-Url http://localhost:8080/food-app/]
-param([string]$Script, [string]$Out, [string]$Url = 'http://localhost:8080/food-app/', [string]$ChromeProfile = '')
+#   powershell -ExecutionPolicy Bypass -File tests/drive.ps1 -Script tests/flow.txt -Out <folder> [-Url http://localhost:8080/food-app/] [-Sync http://localhost:8150]
+# Most scripts use one browser. "phone NAME" opens or goes back to another one with its own saved data, like a second phone.
+param([string]$Script, [string]$Out, [string]$Url = 'http://localhost:8080/food-app/', [string]$ChromeProfile = '', [string]$Sync = 'http://localhost:8150')
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-$keep = [bool]$ChromeProfile
-if (-not $keep) { $ChromeProfile = Join-Path $env:TEMP ('dinner-chrome-' + [guid]::NewGuid().ToString('N')) }
-New-Item -ItemType Directory -Force $Out, $ChromeProfile | Out-Null
-$portFile = Join-Path $ChromeProfile 'DevToolsActivePort'; if (Test-Path $portFile) { Remove-Item $portFile }
-$proc = Start-Process $chrome -PassThru -ArgumentList '--headless=new', '--remote-debugging-port=0', "--user-data-dir=`"$ChromeProfile`"", '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', 'about:blank'
-$script:n = 0; $script:fails = 0; $script:dateId = $null
-try {
+$script:n = 0; $script:fails = 0; $script:dateId = $null; $none = [Threading.CancellationToken]::None; $phones = @{}; $phone = 'A'
+function Open-Phone($dir) {
+  $keep = [bool]$dir; if (-not $keep) { $dir = Join-Path $env:TEMP ('dinner-chrome-' + [guid]::NewGuid().ToString('N')) }
+  New-Item -ItemType Directory -Force $Out, $dir | Out-Null
+  $portFile = Join-Path $dir 'DevToolsActivePort'; if (Test-Path $portFile) { Remove-Item $portFile }
+  $proc = Start-Process $chrome -PassThru -ArgumentList '--headless=new', '--remote-debugging-port=0', "--user-data-dir=`"$dir`"", '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', 'about:blank'
+  $p = @{ proc = $proc; dir = $dir; keep = $keep; ws = New-Object Net.WebSockets.ClientWebSocket }; $phones[$phone] = $p
   for ($i = 0; $i -lt 100 -and -not (Test-Path $portFile); $i++) { Start-Sleep -Milliseconds 100 }
   Start-Sleep -Milliseconds 200
   $port = (Get-Content $portFile)[0]
   $page = (Invoke-RestMethod "http://127.0.0.1:$port/json") | Where-Object { $_.type -eq 'page' } | Select-Object -First 1
-  $ws = New-Object Net.WebSockets.ClientWebSocket; $none = [Threading.CancellationToken]::None
-  $ws.ConnectAsync($page.webSocketDebuggerUrl, $none).Wait()
+  $p.ws.ConnectAsync($page.webSocketDebuggerUrl, $none).Wait()
+}
+try {
+  Open-Phone $ChromeProfile; $ws = $phones[$phone].ws
   $buf = New-Object byte[] 1048576
   function Send-Cdp($method, $params = @{}) {
     $script:n++; $id = $script:n
@@ -50,9 +53,10 @@ try {
   if (!e) return 'missing'; const b0 = e.getBoundingClientRect(); if (b0.top < 70 || b0.bottom > innerHeight - 150 || b0.left < 0 || b0.right > innerWidth) e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
   return (hit && (e.contains(hit) || hit.contains(e)) ? 'ok' : 'covered') + '|' + x + '|' + y; })
 '@
-  Send-Cdp 'Page.enable' | Out-Null; Send-Cdp 'Runtime.enable' | Out-Null; Send-Cdp 'Network.enable' | Out-Null
+  function Start-Phone { foreach ($d in 'Page', 'Runtime', 'Network') { Send-Cdp "$d.enable" | Out-Null } }
+  Start-Phone
   foreach ($line in Get-Content $Script -Encoding UTF8) {
-    $line = $line.Trim(); if (-not $line -or $line[0] -eq '#') { continue }
+    $line = $line.Trim().Replace('%SYNC%', $Sync); if (-not $line -or $line[0] -eq '#') { continue }
     $cmd, $arg = $line -split '\s+', 2
     switch ($cmd) {
       'size' { $w, $h = $arg -split '\s+'; $m = [int]$w -lt 700; Send-Cdp 'Emulation.setDeviceMetricsOverride' @{ width = [int]$w; height = [int]$h; deviceScaleFactor = $(if ($m) { 2 } else { 1 }); mobile = $m } | Out-Null; Send-Cdp 'Emulation.setTouchEmulationEnabled' @{ enabled = $m } | Out-Null }
@@ -60,6 +64,7 @@ try {
       'date' { if ($script:dateId) { Send-Cdp 'Page.removeScriptToEvaluateOnNewDocument' @{ identifier = $script:dateId } | Out-Null }
         $src = "(()=>{const R=Date,off=new R('$arg').getTime()-R.now();class M extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+off)}static now(){return R.now()+off}}window.Date=M})()"
         $script:dateId = (Send-Cdp 'Page.addScriptToEvaluateOnNewDocument' @{ source = $src }).identifier }
+      'phone' { $phone = $arg; if (-not $phones[$arg]) { Open-Phone ''; $ws = $phones[$arg].ws; Start-Phone; if ($script:dateId) { Write-Host 'the pretend date is only on the first phone' } } else { $ws = $phones[$arg].ws; Send-Cdp 'Page.bringToFront' | Out-Null } }
       'cpu' { Send-Cdp 'Emulation.setCPUThrottlingRate' @{ rate = [int]$arg } | Out-Null }
       'offline' { $off = $arg -eq 'on'; Send-Cdp 'Network.emulateNetworkConditions' @{ offline = $off; latency = 0; downloadThroughput = -1; uploadThroughput = -1 } | Out-Null }
       'goto' { Send-Cdp 'Page.navigate' @{ url = $(if ($arg -match '^http|^about') { $arg } else { $Url + $arg }) } | Out-Null; Start-Sleep -Milliseconds 900; Wait-App }
@@ -80,11 +85,11 @@ try {
       default { Write-Host "unknown command $cmd" }
     }
   }
-  try { Send-Cdp 'Browser.close' | Out-Null } catch { }
+  foreach ($p in $phones.Values) { $ws = $p.ws; try { Send-Cdp 'Browser.close' | Out-Null } catch { } }
 } finally {
   Start-Sleep -Milliseconds 400
-  if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
-  if (-not $keep) { Start-Sleep -Milliseconds 500; Remove-Item -Recurse -Force $ChromeProfile -ErrorAction SilentlyContinue }
+  foreach ($p in $phones.Values) { if (-not $p.proc.HasExited) { Stop-Process -Id $p.proc.Id -Force -ErrorAction SilentlyContinue } }
+  Start-Sleep -Milliseconds 500; foreach ($p in $phones.Values) { if (-not $p.keep) { Remove-Item -Recurse -Force $p.dir -ErrorAction SilentlyContinue } }
 }
 Write-Host $(if ($script:fails) { "$($script:fails) problem(s)" } else { 'All steps passed' })
 exit $(if ($script:fails) { 1 } else { 0 })

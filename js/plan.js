@@ -247,11 +247,12 @@
   /* ---------- Freezer and cooking ---------- */
   P.stashAge = (item, now) => { const n = P.daysSince(item.date, now); return n >= 92 ? 'over' : n >= 75 ? 'soon' : 'ok'; };
   P.takeFromStash = (s, id, portions) => { const it = s.stash.find(x => x.id === id); if (!it) return; it.portions -= portions; if (it.portions <= 0) s.stash = s.stash.filter(x => x !== it); };
-  P.logCooked = (s, { rid, portions, frozen, date, rating }) => {
-    const r = D.byId[rid], h = { id: Store.id(), rid, name: r ? r.name : rid, date: date || P.dayKey(), portions, frozen: frozen || 0 };
+  P.logCooked = (s, { uid, rid, portions, frozen, date, rating }) => {
+    // Named after the planned meal, so two phones both ticking it off make one entry
+    const own = uid && 'c-' + uid + '-' + rid, r = D.byId[rid], h = { id: own && !s.history.some(x => x.id === own) ? own : Store.id(), rid, name: r ? r.name : rid, date: date || P.dayKey(), portions, frozen: frozen || 0 };
     s.history.push(h);
     if (rating) (s.meta[rid] || (s.meta[rid] = {})).rating = rating;
-    if (frozen > 0) { h.stash = Store.id(); s.stash.push({ id: h.stash, rid, name: h.name, portions: frozen, date: h.date }); }
+    if (frozen > 0) { h.stash = h.id === own && !s.stash.some(x => x.id === 's' + own) ? 's' + own : Store.id(); s.stash.push({ id: h.stash, rid, name: h.name, portions: frozen, date: h.date }); }
     return h;
   };
   P.undoCooked = (s, hid) => { const h = s.history.find(x => x.id === hid); s.history = s.history.filter(x => x.id !== hid); if (h && h.stash) s.stash = s.stash.filter(x => x.id !== h.stash); };

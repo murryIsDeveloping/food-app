@@ -1,6 +1,6 @@
 /* The only place that touches device storage. The whole app state is one versioned JSON document with a
-   last-changed time, and backup files are that same document. To share it later (say, one file in a shared
-   Google Drive), replace `backend` and call Store.receive(doc) when a newer copy turns up. */
+   last-changed time, and backup files are that same document. Sharing it between phones is js/sync.js; its link and
+   notes are kept apart from this document, so they are never in a backup. */
 (function () {
   'use strict';
   const KEY = 'dinner-sorted.v1', VERSION = 1;
@@ -34,11 +34,11 @@
     if (s.plan) s.plan.shop = Object.assign(Store.emptyShop(), s.plan.shop);
     return s;
   }
-  const subs = [];
+  const subs = []; let lastId = 0;
   const Store = window.Store = {
-    state: null, failed: false, fresh, KEY,
+    state: null, failed: false, fresh, KEY, VERSION,
     emptyShop: () => ({ ticks: {}, out: {}, have: {}, bought: {}, covered: {}, done: null }),
-    id: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    id: () => (lastId = Math.max(Date.now(), lastId + 1)).toString(36) + Math.random().toString(36).slice(2, 7),
     load() {
       let text = null, s = null;
       try { text = backend.read(); s = JSON.parse(text); }
@@ -60,12 +60,21 @@
       Store.failed = false; Store.receive(next);
       return true;
     },
+    // The state after joining it with the shared copy. False, with nothing changed, if it doesn't fit.
+    absorb(next) {
+      try { backend.write(JSON.stringify(next)); } catch (e) { return false; }
+      Store.failed = false; Store.state = tidy(next); return true;
+    },
+    // What is saved, which another tab may have changed a moment ago
+    saved() { try { const s = JSON.parse(backend.read()); if (s && !Store.failed) return tidy(s); } catch (e) { } return Store.state; },
     receive(s) { Store.state = tidy(s); subs.forEach(f => f(Store.state)); },
     subscribe: f => subs.push(f),
     exportText: () => JSON.stringify(Store.state, null, 1),
     // Returns a checked document, or throws a plain-English error. Nothing changes until restore().
     readBackup(text) {
       let j; try { j = JSON.parse(text); } catch (e) { throw new Error('That file is not a Dinner Sorted backup.'); }
+      if (obj(j) && obj(j.doc) && 'rev' in j) j = j.doc;        // the shared file, or one of its copies, straight from Drive
+      if (obj(j) && j.sync && obj(j.cells)) { try { const doc = Merge.read(j, VERSION); return tidy(Object.assign(Merge.toState(doc.cells, fresh()), { changed: j.changed })); } catch (e) { if (e.code === 'newer') throw new Error('That backup is from a newer version of the app. Update this one first.'); throw new Error('That file is not a Dinner Sorted backup.'); } }
       if (!obj(j) || j.app !== 'dinner-sorted' || !obj(j.settings)) throw new Error('That file is not a Dinner Sorted backup.');
       if (j.version > VERSION) throw new Error('That backup is from a newer version of the app. Update this one first.');
       return tidy(j);
